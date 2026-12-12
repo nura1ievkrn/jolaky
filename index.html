@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Жолақы — жол ақысын әділ есепте</title>
+<meta name="description" content="Бензин ақысын жолаушылар арасында әділ бөлу, межгород таксиге орын бағасы, жеткізу бағасы. Тегін, тіркелусіз.">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f4f6f5;--card:#fff;--line:#e2e8e6;--text:#14201d;--muted:#5f6f6b;--acc:#0f766e;--acc2:#e6f3f1;--warn:#b45309}
+body{background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:40px}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 0 8px}
+.brand{font-weight:800;font-size:22px;color:var(--acc)}
+.brand small{display:block;font-size:13px;font-weight:500;color:var(--muted)}
+.langs button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-weight:700;color:var(--muted);cursor:pointer}
+.langs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tabs{display:flex;gap:6px;margin:8px 0 12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px}
+.tabs button{flex:1;border:0;background:none;padding:11px 4px;border-radius:10px;font:700 14px inherit;font-family:inherit;color:var(--muted);cursor:pointer}
+.tabs button.on{background:var(--acc);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--acc);margin-bottom:12px}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+label:first-of-type{margin-top:0}
+input,select{width:100%;font:16px inherit;font-family:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text)}
+input:focus,select:focus{outline:2px solid var(--acc);border-color:var(--acc)}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+.chk{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px;color:var(--text)}
+.chk input{width:22px;height:22px;flex:none}
+.stops .stop{display:flex;gap:6px;margin-top:6px}
+.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;font:700 14px inherit;font-family:inherit;color:var(--acc);cursor:pointer}
+.btn.small{padding:8px 10px;font-size:13px}
+.btn.x{color:#b91c1c;flex:0 0 44px}
+.btn.primary{background:var(--acc);color:#fff;border-color:var(--acc);width:100%;padding:14px;font-size:16px;margin-top:4px}
+.people .p{display:flex;gap:6px;margin-top:6px}
+.people .p input{flex:1.2}.people .p select{flex:1}
+.res{background:var(--acc2);border:1px solid #b7dcd6;border-radius:16px;padding:16px;margin-bottom:12px}
+.big{font-size:30px;font-weight:800;color:var(--acc)}
+.res table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+.res td{padding:8px 0;border-top:1px solid #cfe6e2}
+.res td:last-child{text-align:right;font-weight:800}
+.muted{color:var(--muted);font-size:13px}
+.warn{color:var(--warn);font-size:13px;margin-top:8px}
+.share{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.share .btn{flex:1}
+footer{font-size:13px;color:var(--muted);text-align:center;margin-top:18px;line-height:1.6}
+footer a{color:var(--acc)}
+.support{background:#fff;border:1px dashed var(--acc);border-radius:14px;padding:12px;margin-top:10px;font-size:14px;color:var(--text)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14201d;color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">Жолақы<small data-t="tag"></small></div>
+  <div class="langs"><button data-l="kk">ҚАЗ</button> <button data-l="ru">РУС</button></div>
+</header>
+
+<div class="tabs" id="tabs">
+  <button data-m="split" data-t="tSplit"></button>
+  <button data-m="taxi" data-t="tTaxi"></button>
+  <button data-m="deliv" data-t="tDeliv"></button>
+</div>
+
+<!-- ROUTE (shared) -->
+<div class="card">
+  <h2 data-t="route"></h2>
+  <div class="row">
+    <div><label data-t="from"></label><select id="from"></select></div>
+    <div><label data-t="to"></label><select id="to"></select></div>
+  </div>
+  <div class="stops" id="stopsBox">
+    <div id="stops"></div>
+    <button class="btn small" id="addStop" style="margin-top:8px" data-t="addStop"></button>
+  </div>
+  <label data-t="km"></label>
+  <input id="km" type="number" inputmode="decimal" min="1">
+  <div class="hint" id="kmHint"></div>
+  <label class="chk"><input type="checkbox" id="round"><span data-t="round"></span></label>
+</div>
+
+<!-- CAR (shared) -->
+<div class="card">
+  <h2 data-t="car"></h2>
+  <label data-t="carModel"></label>
+  <select id="carModel"></select>
+  <div class="row">
+    <div><label data-t="cons"></label><input id="cons" type="number" inputmode="decimal" step="0.1"></div>
+    <div><label data-t="fuel"></label><select id="fuelType"></select></div>
+  </div>
+  <label data-t="price"></label>
+  <input id="price" type="number" inputmode="decimal">
+  <div class="hint" data-t="priceHint"></div>
+  <label class="chk"><input type="checkbox" id="winter"><span data-t="winter"></span></label>
+  <label data-t="extra"></label>
+  <input id="extra" type="number" inputmode="decimal" placeholder="0">
+</div>
+
+<!-- SPLIT -->
+<div class="card" data-mode="split">
+  <h2 data-t="people"></h2>
+  <div class="people" id="people"></div>
+  <button class="btn small" id="addPerson" style="margin-top:8px" data-t="addPerson"></button>
+  <label class="chk"><input type="checkbox" id="driverPays" checked><span data-t="driverPays"></span></label>
+</div>
+
+<!-- TAXI -->
+<div class="card" data-mode="taxi" hidden>
+  <h2 data-t="taxiH"></h2>
+  <div class="row">
+    <div><label data-t="seats"></label><input id="seats" type="number" inputmode="numeric" value="4" min="1"></div>
+    <div><label data-t="profit"></label><input id="profit" type="number" inputmode="numeric" value="10000"></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="emptyBack"><span data-t="emptyBack"></span></label>
+</div>
+
+<!-- DELIVERY -->
+<div class="card" data-mode="deliv" hidden>
+  <h2 data-t="delivH"></h2>
+  <div class="row">
+    <div><label data-t="base"></label><input id="base" type="number" inputmode="numeric" value="1500"></div>
+    <div><label data-t="perKm"></label><input id="perKm" type="number" inputmode="numeric" value="40"></div>
+  </div>
+  <label data-t="wait"></label>
+  <input id="wait" type="number" inputmode="numeric" value="0">
+</div>
+
+<!-- KASPI -->
+<div class="card">
+  <label data-t="kaspi"></label>
+  <input id="kaspi" type="tel" inputmode="tel" placeholder="+7 7XX XXX XX XX">
+</div>
+
+<div class="res" id="res"></div>
+
+<footer>
+  <div data-t="note"></div>
+  <div class="support" data-t="support"></div>
+  <div style="margin-top:8px"><a href="https://github.com/nura1ievkrn/jolaky">GitHub</a> · <span data-t="author"></span></div>
+</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CITIES = [
+ ["Астана",51.169,71.449],["Алматы",43.238,76.946],["Шымкент",42.341,69.590],["Қарағанды",49.806,73.085],
+ ["Ақтөбе",50.283,57.167],["Тараз",42.900,71.367],["Павлодар",52.287,76.967],["Өскемен",49.948,82.628],
+ ["Семей",50.411,80.227],["Атырау",47.094,51.924],["Қостанай",53.214,63.625],["Қызылорда",44.853,65.509],
+ ["Орал",51.233,51.367],["Петропавл",54.865,69.135],["Ақтау",43.650,51.160],["Теміртау",50.054,72.964],
+ ["Түркістан",43.297,68.252],["Көкшетау",53.283,69.383],["Талдықорған",45.017,78.383],["Екібастұз",51.723,75.322],
+ ["Жезқазған",47.783,67.767],["Балқаш",46.848,74.995],["Қонаев",43.867,77.067],["Щучинск (Бурабай)",52.937,70.189],
+ ["Жаңаөзен",43.341,52.861]
+];
+const CARS = [
+ ["Toyota Camry",9],["Hyundai Accent / Kia Rio",7],["Chevrolet Cobalt / Nexia",7.5],["Lada Granta / Vesta",7.5],
+ ["Hyundai Elantra / Sonata",8],["Toyota Corolla",7],["Kia K5 / Sportage",9],["Toyota Land Cruiser Prado",12],
+ ["Toyota Land Cruiser 200/300",14],["Минивэн (Alphard, Estima)",11],["Газель",14],["custom",8]
+];
+// Орташа баға: 2026 ж. қараша, Қазақстан бойынша (Бюро нац. статистики деректері бойынша басылымдар)
+const FUELS = {ai92:255, ai95:316, dt:357, gas:0};
+
+const T = {
+kk:{tag:"Жол ақысын әділ есепте",tSplit:"Бөлісу",tTaxi:"Межгород такси",tDeliv:"Жеткізу",
+ route:"Маршрут",from:"Қайдан",to:"Қайда",addStop:"+ Аралық аялдама",stop:"Аялдама",km:"Қашықтық, км",
+ kmAuto:"Жол бойынша автоматты есептелді",kmApprox:"Шамамен есептелді (интернет жоқ). Қажет болса түзет.",kmLoading:"Қашықтық есептелуде…",
+ round:"Барып-қайту",car:"Көлік",carModel:"Көлік түрі",custom:"Өзім жазамын",cons:"Шығын, л/100 км",fuel:"Жанармай",
+ ai92:"АИ-92",ai95:"АИ-95",dt:"Дизель",gas:"Газ",price:"1 литр бағасы, ₸",priceHint:"Әдепкі: 2026 ж. қараша, ел бойынша орташа баға. Өз АЖС-ыңның бағасын жазуға болады.",
+ winter:"Қыс (+10% шығын)",extra:"Қосымша шығын: ақылы жол, жуу т.б., ₸",
+ people:"Жолаушылар",addPerson:"+ Адам қосу",name:"Аты",getOff:"Түседі:",driver:"Жүргізуші",driverPays:"Жүргізуші де үлес қосады",
+ taxiH:"Межгород: орын бағасы",seats:"Орын саны",profit:"Қалаған табыс, ₸",emptyBack:"Кері бос қайтамын (бензин 2 есе)",
+ delivH:"Жеткізу бағасы",base:"Негізгі ақы, ₸",perKm:"1 км үшін ақы, ₸",wait:"Күту, минут (1 мин = 20 ₸)",
+ kaspi:"Kaspi нөмірің (хабарламаға қосылады)",
+ fuelCost:"Бензин",extraCost:"Қосымша",total:"Барлығы",each:"әр адам",perSeat:"1 орын бағасы",
+ breakEven:"Шығынды жабу үшін кемінде",seatsWord:"жолаушы",fullCar:"Толық толса табыс",client:"Клиентке баға",yourNet:"Таза табысың",
+ copy:"Көшіру",wa:"WhatsApp",tg:"Telegram",copied:"Көшірілді",
+ fair:"Әділ бөлу: әр бөлік жолдың ақысы сол жерде көлікте отырғандарға тең бөлінеді.",
+ msgSplit:(r,l)=>`🚗 ${r}\n${l}\n\nKaspi: `,msgTaxi:(r,p)=>`🚖 ${r}\n1 орын: ${p} ₸`,msgDeliv:(r,p)=>`📦 Жеткізу: ${r}\nБағасы: ${p} ₸`,
+ note:"Есеп шамамен: нақты шығын жолға, жүрісіңе және көлікке байланысты. Деректер ешқайда жіберілмейді.",
+ support:"Ұнаса, қолдау көрсет: Kaspi +7 708 949 81 93 (Қайырәлі Н.) 🙏",author:"Авторы: Kayrali Nuraliyev"},
+ru:{tag:"Честный расчёт за дорогу",tSplit:"Поделить",tTaxi:"Межгород",tDeliv:"Доставка",
+ route:"Маршрут",from:"Откуда",to:"Куда",addStop:"+ Промежуточная остановка",stop:"Остановка",km:"Расстояние, км",
+ kmAuto:"Посчитано автоматически по дорогам",kmApprox:"Посчитано примерно (нет интернета). Поправь при необходимости.",kmLoading:"Считаем расстояние…",
+ round:"Туда и обратно",car:"Машина",carModel:"Модель",custom:"Введу сам",cons:"Расход, л/100 км",fuel:"Топливо",
+ ai92:"АИ-92",ai95:"АИ-95",dt:"Дизель",gas:"Газ",price:"Цена за литр, ₸",priceHint:"По умолчанию: средняя цена по стране, ноябрь 2026. Можно вписать цену своей АЗС.",
+ winter:"Зима (+10% расход)",extra:"Доп. расходы: платная дорога, мойка и т.д., ₸",
+ people:"Пассажиры",addPerson:"+ Добавить",name:"Имя",getOff:"Выходит:",driver:"Водитель",driverPays:"Водитель тоже скидывается",
+ taxiH:"Межгород: цена за место",seats:"Мест",profit:"Желаемый заработок, ₸",emptyBack:"Обратно еду пустым (бензин ×2)",
+ delivH:"Цена доставки",base:"Базовая ставка, ₸",perKm:"За 1 км, ₸",wait:"Ожидание, минут (1 мин = 20 ₸)",
+ kaspi:"Твой номер Kaspi (добавится в сообщение)",
+ fuelCost:"Бензин",extraCost:"Доп. расходы",total:"Итого",each:"с человека",perSeat:"Цена за место",
+ breakEven:"Чтобы окупить бензин, нужно минимум",seatsWord:"пассажир(а)",fullCar:"Заработок при полной машине",client:"Цена для клиента",yourNet:"Чистыми",
+ copy:"Копировать",wa:"WhatsApp",tg:"Telegram",copied:"Скопировано",
+ fair:"Честный расчёт: стоимость каждого участка делится между теми, кто в это время в машине.",
+ msgSplit:(r,l)=>`🚗 ${r}\n${l}\n\nKaspi: `,msgTaxi:(r,p)=>`🚖 ${r}\nМесто: ${p} ₸`,msgDeliv:(r,p)=>`📦 Доставка: ${r}\nЦена: ${p} ₸`,
+ note:"Расчёт примерный: реальный расход зависит от дороги, манеры езды и машины. Данные никуда не отправляются.",
+ support:"Понравилось — поддержи: Kaspi +7 708 949 81 93 (Қайырәлі Н.) 🙏",author:"Автор: Kayrali Nuraliyev"}
+};
+
+const $ = id => document.getElementById(id);
+const S = { lang: "kk", mode: "split", stops: [], people: [], legs: null, kmAuto: false };
+try { Object.assign(S, JSON.parse(localStorage.getItem("jolaky") || "{}"), { legs: null }); } catch {}
+const t = k => T[S.lang][k];
+const fmt = n => Math.round(n).toLocaleString("ru-RU").replace(/,/g, " ");
+
+// ---- build selects
+function fillCities(sel, val) { sel.innerHTML = CITIES.map((c, i) => `<option value="${i}">${c[0]}</option>`).join(""); sel.value = val; }
+fillCities($("from"), S.from ?? 0); fillCities($("to"), S.to ?? 3);
+function fillStatic() {
+  $("carModel").innerHTML = CARS.map((c, i) => `<option value="${i}">${c[0] === "custom" ? t("custom") : c[0] + " — " + c[1] + " л"}</option>`).join("");
+  $("carModel").value = S.car ?? 0;
+  $("fuelType").innerHTML = Object.keys(FUELS).map(k => `<option value="${k}">${t(k)}</option>`).join("");
+  $("fuelType").value = S.fuel ?? "ai92";
+}
+fillStatic();
+$("cons").value = S.cons ?? CARS[$("carModel").value][1];
+$("price").value = S.price ?? FUELS[$("fuelType").value];
+for (const k of ["round", "winter", "driverPays", "emptyBack"]) if (S[k] != null) $(k).checked = S[k];
+for (const k of ["extra", "seats", "profit", "base", "perKm", "wait", "kaspi"]) if (S[k] != null) $(k).value = S[k];
+if (!S.people.length) S.people = [{ n: "" , off: -1 }, { n: "", off: -1 }, { n: "", off: -1 }];
+
+// ---- route points: from, stops..., to
+const points = () => [+$("from").value, ...S.stops, +$("to").value];
+function renderStops() {
+  $("stops").innerHTML = S.stops.map((c, i) => `<div class="stop"><select data-si="${i}">${CITIES.map((x, j) => `<option value="${j}" ${j === c ? "selected" : ""}>${t("stop")} ${i + 1}: ${x[0]}</option>`).join("")}</select><button class="btn x" data-del-stop="${i}">✕</button></div>`).join("");
+}
+function renderPeople() {
+  const pts = points();
+  const offOpts = sel => pts.slice(1).map((c, i) => `<option value="${i + 1}" ${sel === i + 1 || (sel === -1 && i + 1 === pts.length - 1) ? "selected" : ""}>${t("getOff")} ${CITIES[c][0]}</option>`).join("");
+  $("people").innerHTML = S.people.map((p, i) => `<div class="p"><input data-pn="${i}" placeholder="${t("name")} ${i + 1}" value="${p.n.replace(/"/g, "&quot;")}"><select data-po="${i}">${offOpts(p.off)}</select><button class="btn x" data-del-p="${i}">✕</button></div>`).join("");
+}
+
+// ---- distance
+const hav = (a, b) => { const R = 6371, r = x => x * Math.PI / 180, dLa = r(b[1] - a[1]), dLo = r(b[2] - a[2]); const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a[1])) * Math.cos(r(b[1])) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+let reqId = 0;
+async function updateDistance() {
+  const pts = points(), id = ++reqId;
+  if (new Set(pts).size < 2) return;
+  $("kmHint").textContent = t("kmLoading");
+  const approx = pts.slice(1).map((c, i) => hav(CITIES[pts[i]], CITIES[c]) * 1.22);
+  let legs = approx, auto = false;
+  try {
+    const coords = pts.map(c => `${CITIES[c][2]},${CITIES[c][1]}`).join(";");
+    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${coords}?overview=false`, { signal: ctl.signal });
+    const j = await r.json();
+    if (j.code === "Ok") { legs = j.routes[0].legs.map(l => l.distance / 1000); auto = true; }
+  } catch {}
+  if (id !== reqId) return;
+  S.legs = legs; S.kmAuto = auto;
+  $("km").value = Math.round(legs.reduce((a, b) => a + b, 0));
+  $("kmHint").textContent = auto ? t("kmAuto") : t("kmApprox");
+  calc();
+}
+
+// ---- calculation
+function calc() {
+  const km = +$("km").value || 0, round = $("round").checked;
+  let cons = +$("cons").value || 0; if ($("winter").checked) cons *= 1.1;
+  const price = +$("price").value || 0, extra = +$("extra").value || 0;
+  const perKm = cons / 100 * price;
+  const trips = round ? 2 : 1;
+  const fuel = km * perKm * trips;
+  const r = $("res"), route = points().map(c => CITIES[c][0]).join(" → ") + (round ? " → " + CITIES[points()[0]][0] : "");
+  const kaspi = $("kaspi").value.trim();
+  let html = "", msg = "";
+
+  if (S.mode === "split") {
+    const pts = points(), nLegs = pts.length - 1;
+    // scale legs to the km entered (user may correct total)
+    let legs = S.legs && S.legs.length === nLegs ? S.legs.slice() : Array(nLegs).fill(km / nLegs);
+    const sum = legs.reduce((a, b) => a + b, 0) || 1; legs = legs.map(l => l / sum * km);
+    const ppl = S.people.map((p, i) => ({ name: p.n.trim() || `${t("name")} ${i + 1}`, off: p.off === -1 ? nLegs : p.off, share: 0 }));
+    if ($("driverPays").checked) ppl.push({ name: t("driver"), off: nLegs, share: 0, drv: true });
+    legs.forEach((L, i) => {
+      const aboard = ppl.filter(p => p.off > i);
+      if (aboard.length) aboard.forEach(p => p.share += L * perKm / aboard.length);
+    });
+    if (round) ppl.forEach(p => p.share *= 2); // қайту жолы да сол тәртіппен
+    const all = ppl.length || 1; ppl.forEach(p => p.share += extra / all);
+    const total = fuel + extra;
+    const same = ppl.every(p => Math.abs(p.share - ppl[0].share) < 1);
+    html = `<div class="muted">${route} · ${fmt(km * trips)} км</div>
+      <div class="big">${same && ppl.length ? fmt(ppl[0].share) + " ₸ / " + t("each") : fmt(total) + " ₸"}</div>
+      <table><tr><td>${t("fuelCost")}</td><td>${fmt(fuel)} ₸</td></tr>${extra ? `<tr><td>${t("extraCost")}</td><td>${fmt(extra)} ₸</td></tr>` : ""}
+      ${ppl.map(p => `<tr><td>${p.name}${p.off < nLegs ? " · " + CITIES[pts[p.off]][0] : ""}</td><td>${fmt(p.share)} ₸</td></tr>`).join("")}
+      <tr><td><b>${t("total")}</b></td><td>${fmt(total)} ₸</td></tr></table>
+      ${nLegs > 1 ? `<div class="muted" style="margin-top:8px">${t("fair")}</div>` : ""}`;
+    msg = `🚗 ${route}\n` + ppl.filter(p => !p.drv).map(p => `${p.name}: ${fmt(p.share)} ₸`).join("\n") + (kaspi ? `\n\nKaspi: ${kaspi}` : "");
+  } else if (S.mode === "taxi") {
+    const seats = Math.max(1, +$("seats").value || 1), profit = +$("profit").value || 0;
+    const back = $("emptyBack").checked ? 2 : 1;
+    const cost = km * perKm * back * (round ? 2 : 1) / (round ? 1 : 1) + extra;
+    const seatPrice = Math.ceil((cost + profit) / seats / 100) * 100;
+    const be = Math.ceil(cost / seatPrice);
+    html = `<div class="muted">${route} · ${fmt(km)} км</div><div class="big">${fmt(seatPrice)} ₸</div><div class="muted">${t("perSeat")}</div>
+      <table><tr><td>${t("fuelCost")}${back > 1 ? " (×2)" : ""}</td><td>${fmt(km * perKm * back)} ₸</td></tr>${extra ? `<tr><td>${t("extraCost")}</td><td>${fmt(extra)} ₸</td></tr>` : ""}
+      <tr><td>${t("breakEven")}</td><td>${be} ${t("seatsWord")}</td></tr>
+      <tr><td>${t("fullCar")}</td><td>${fmt(seatPrice * seats - cost)} ₸</td></tr></table>`;
+    msg = `🚖 ${route}\n${S.lang === "kk" ? "1 орын" : "Место"}: ${fmt(seatPrice)} ₸` + (kaspi ? `\nKaspi: ${kaspi}` : "");
+  } else {
+    const base = +$("base").value || 0, pk = +$("perKm").value || 0, wait = (+$("wait").value || 0) * 20;
+    const kmAll = km * (round ? 2 : 1);
+    const price2 = Math.ceil((base + pk * kmAll + kmAll * perKm + wait + extra) / 100) * 100;
+    const net = price2 - kmAll * perKm - extra;
+    html = `<div class="muted">${route} · ${fmt(kmAll)} км</div><div class="big">${fmt(price2)} ₸</div><div class="muted">${t("client")}</div>
+      <table><tr><td>${t("fuelCost")}</td><td>${fmt(kmAll * perKm)} ₸</td></tr>${extra ? `<tr><td>${t("extraCost")}</td><td>${fmt(extra)} ₸</td></tr>` : ""}
+      <tr><td>${t("yourNet")}</td><td>${fmt(net)} ₸</td></tr></table>`;
+    msg = `📦 ${route}\n${S.lang === "kk" ? "Бағасы" : "Цена"}: ${fmt(price2)} ₸` + (kaspi ? `\nKaspi: ${kaspi}` : "");
+  }
+  if (!km) html += `<div class="warn">${t("km")}?</div>`;
+  html += `<div class="share"><button class="btn" id="bCopy">${t("copy")}</button><a class="btn" target="_blank" href="https://wa.me/?text=${encodeURIComponent(msg)}">${t("wa")}</a><a class="btn" target="_blank" href="https://t.me/share/url?url=${encodeURIComponent("https://nura1ievkrn.github.io/jolaky/")}&text=${encodeURIComponent(msg)}">${t("tg")}</a></div>`;
+  r.innerHTML = html;
+  $("bCopy").onclick = async () => { try { await navigator.clipboard.writeText(msg); } catch {} toast(t("copied")); };
+  save();
+}
+
+function save() {
+  Object.assign(S, { from: +$("from").value, to: +$("to").value, car: +$("carModel").value, fuel: $("fuelType").value,
+    cons: $("cons").value, price: $("price").value, extra: $("extra").value, seats: $("seats").value, profit: $("profit").value,
+    base: $("base").value, perKm: $("perKm").value, wait: $("wait").value, kaspi: $("kaspi").value,
+    round: $("round").checked, winter: $("winter").checked, driverPays: $("driverPays").checked, emptyBack: $("emptyBack").checked });
+  try { const { legs, ...rest } = S; localStorage.setItem("jolaky", JSON.stringify(rest)); } catch {}
+}
+function toast(m) { const e = $("toast"); e.textContent = m; e.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("show"), 1800); }
+
+function renderAll() {
+  document.documentElement.lang = S.lang;
+  document.querySelectorAll("[data-t]").forEach(e => e.innerHTML = t(e.dataset.t));
+  document.querySelectorAll(".langs button").forEach(b => b.classList.toggle("on", b.dataset.l === S.lang));
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.m === S.mode));
+  document.querySelectorAll("[data-mode]").forEach(c => c.hidden = c.dataset.mode !== S.mode);
+  $("stopsBox").hidden = S.mode !== "split";
+  const car = $("carModel").value, fuel = $("fuelType").value; fillStatic(); $("carModel").value = car; $("fuelType").value = fuel;
+  renderStops(); renderPeople(); calc();
+}
+
+// ---- events
+document.querySelector(".langs").onclick = e => { if (e.target.dataset.l) { S.lang = e.target.dataset.l; renderAll(); } };
+$("tabs").onclick = e => { if (e.target.dataset.m) { S.mode = e.target.dataset.m; if (S.mode !== "split") S.stops = []; renderAll(); updateDistance(); } };
+$("from").onchange = $("to").onchange = () => { renderPeople(); updateDistance(); };
+$("addStop").onclick = () => { S.stops.push(+$("from").value === 0 ? 3 : 0); renderStops(); renderPeople(); updateDistance(); };
+$("stops").onchange = e => { const i = e.target.dataset.si; if (i != null) { S.stops[i] = +e.target.value; renderPeople(); updateDistance(); } };
+$("stops").onclick = e => { const i = e.target.dataset.delStop; if (i != null) { S.stops.splice(i, 1); S.people.forEach(p => p.off = -1); renderStops(); renderPeople(); updateDistance(); } };
+$("addPerson").onclick = () => { S.people.push({ n: "", off: -1 }); renderPeople(); calc(); };
+$("people").oninput = e => { const i = e.target.dataset.pn; if (i != null) { S.people[i].n = e.target.value; calc(); } };
+$("people").onchange = e => { const i = e.target.dataset.po; if (i != null) { S.people[i].off = +e.target.value === points().length - 1 ? -1 : +e.target.value; calc(); } };
+$("people").onclick = e => { const i = e.target.dataset.delP; if (i != null && S.people.length > 1) { S.people.splice(i, 1); renderPeople(); calc(); } };
+$("carModel").onchange = () => { $("cons").value = CARS[$("carModel").value][1]; calc(); };
+$("fuelType").onchange = () => { $("price").value = FUELS[$("fuelType").value] || ""; calc(); };
+$("km").oninput = () => { calc(); };
+document.querySelectorAll("input").forEach(i => { if (!i.dataset.pn) i.addEventListener("input", calc); });
+document.querySelectorAll("input[type=checkbox]").forEach(i => i.addEventListener("change", calc));
+
+renderAll();
+updateDistance();
+</script>
+<script data-goatcounter="https://gradesplus.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
