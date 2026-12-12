@@ -12,10 +12,16 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#f6f3ee;--card:#fffdf9;--line:#e6e0d6;--line2:#d8d0c3;
-  --ink:#2a2723;--muted:#776f64;--soft:#9a9185;
-  --acc:#35594c;--acc-soft:#e7eee9;--acc-ink:#24423a;
-  --red:#a2452f;--r:18px;
+  --bg:#f2f3f0;--card:#fff;--field:#fff;--seg:#e6e9e4;--line:#e2e5e0;--line2:#cfd4cd;
+  --ink:#161a17;--muted:#5c645e;--soft:#8a918b;
+  --acc:#1f5c46;--acc-soft:#e3efe9;--acc-ink:#17453a;--on-acc:#fff;
+  --barbg:rgba(255,255,255,.96);--red:#a2452f;--r:18px;color-scheme:light;
+}
+[data-theme=dark]{
+  --bg:#111312;--card:#1a1d1b;--field:#222624;--seg:#222624;--line:#2b302d;--line2:#3a403c;
+  --ink:#eef1ee;--muted:#a9b0ab;--soft:#7f8782;
+  --acc:#6fb093;--acc-soft:#1d3329;--acc-ink:#a3d6bd;--on-acc:#0e1a14;
+  --barbg:rgba(26,29,27,.96);color-scheme:dark;
 }
 html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font:18px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;padding-bottom:150px}
@@ -27,37 +33,37 @@ header{display:flex;align-items:center;gap:12px;padding:18px 0 10px}
 .title span{font-size:14px;color:var(--muted)}
 .langs{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .langs button{border:0;background:var(--card);padding:9px 12px;font-weight:600;font-size:14px;font-family:inherit;color:var(--muted);cursor:pointer}
-.langs button.on{background:var(--acc);color:#fff}
-.seg{display:flex;background:#ebe6dd;border-radius:14px;padding:4px;margin:6px 0 14px}
+.langs button.on{background:var(--acc);color:var(--on-acc)}
+.seg{display:flex;background:var(--seg);border-radius:14px;padding:4px;margin:6px 0 14px}
 .seg button{flex:1;border:0;background:none;border-radius:11px;padding:12px 6px;font-weight:600;font-size:16px;font-family:inherit;color:var(--muted);cursor:pointer;min-height:48px}
 .seg button.on{background:var(--card);color:var(--acc-ink);box-shadow:0 1px 3px rgba(60,50,30,.12)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
-.card h3{font-size:15px;font-weight:600;color:var(--muted);margin-bottom:12px}
+.card h3{font-size:17px;font-weight:700;color:var(--ink);margin-bottom:14px;letter-spacing:.01em}
 .field{margin-top:14px}
 .lbl{display:block;font-size:15px;color:var(--muted);margin-bottom:6px}
-input[type=text],input[type=number],input[type=tel],select{width:100%;font-size:18px;font-family:inherit;color:var(--ink);background:#fff;border:1px solid var(--line2);border-radius:12px;padding:12px 14px;min-height:52px;appearance:none;-webkit-appearance:none}
+input[type=text],input[type=number],input[type=tel],select{width:100%;font-size:18px;font-family:inherit;color:var(--ink);background:var(--field);border:1.5px solid var(--line2);border-radius:12px;padding:12px 14px;min-height:52px;appearance:none;-webkit-appearance:none}
 select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:38px}
 input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
 .row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
 .hint{font-size:14px;color:var(--soft);margin-top:6px}
 .place{position:relative}
-.place .sug{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line2);border-radius:12px;box-shadow:0 8px 24px rgba(40,30,10,.12);z-index:20;overflow:hidden}
+.place .sug{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:var(--field);border:1px solid var(--line2);border-radius:12px;box-shadow:0 8px 24px rgba(40,30,10,.12);z-index:20;overflow:auto;max-height:330px;-webkit-overflow-scrolling:touch}
 .sug button{display:block;width:100%;text-align:left;border:0;background:none;padding:12px 14px;font-size:16px;font-family:inherit;color:var(--ink);border-top:1px solid var(--line);cursor:pointer}
 .sug button:first-child{border-top:0}
 .sug button small{display:block;color:var(--soft);font-size:13px}
 .sug .tag{display:inline-block;font-size:12px;color:var(--acc-ink);background:var(--acc-soft);border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
 .stop{display:flex;gap:8px}.stop .place{flex:1}
 .link{background:none;border:0;color:var(--acc);font-weight:600;font-size:16px;font-family:inherit;padding:12px 0 0;cursor:pointer}
-.iconbtn{flex:none;width:52px;height:52px;border-radius:12px;border:1px solid var(--line2);background:#fff;font-size:20px;color:var(--muted);cursor:pointer}
+.iconbtn{flex:none;width:52px;height:52px;border-radius:12px;border:1px solid var(--line2);background:var(--field);font-size:20px;color:var(--muted);cursor:pointer}
 .stepper{display:flex;align-items:center;gap:10px}
-.stepper button{width:56px;height:56px;border-radius:14px;border:1px solid var(--line2);background:#fff;font-size:26px;color:var(--acc-ink);cursor:pointer;line-height:1}
+.stepper button{width:56px;height:56px;border-radius:14px;border:1px solid var(--line2);background:var(--field);font-size:26px;color:var(--acc-ink);cursor:pointer;line-height:1}
 .stepper output{min-width:56px;text-align:center;font-size:26px;font-weight:600}
 .stepper .of{font-size:15px;color:var(--soft)}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
 .sw:first-child{border-top:0}
 .sw span{font-size:16px}
-.sw input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;border-radius:20px;background:#d9d2c6;position:relative;cursor:pointer;transition:background .2s}
-.sw input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .2s}
+.sw input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;border-radius:20px;background:var(--line2);position:relative;cursor:pointer;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:var(--field);box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .2s}
 .sw input:checked{background:var(--acc)}.sw input:checked::after{left:23px}
 .pp{display:flex;gap:8px;margin-top:10px;align-items:center}
 .pp .n{flex:1.1}.pp select{flex:1}
@@ -71,12 +77,12 @@ input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3
 .bd input{width:22px;height:22px;vertical-align:-4px;margin-right:8px;accent-color:var(--acc)}
 .note{font-size:15px;color:var(--muted);margin-top:10px;line-height:1.5}
 .share{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
-.btn{flex:1;min-height:52px;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid var(--line2);background:#fff;color:var(--acc-ink);font-weight:600;font-size:16px;font-family:inherit;text-decoration:none;cursor:pointer;padding:0 14px}
-.btn.main{background:var(--acc);border-color:var(--acc);color:#fff}
-.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,253,249,.97);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:30}
+.btn{flex:1;min-height:52px;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid var(--line2);background:var(--field);color:var(--acc-ink);font-weight:600;font-size:16px;font-family:inherit;text-decoration:none;cursor:pointer;padding:0 14px}
+.btn.main{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--barbg);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:30}
 .bar .in{max-width:600px;margin:0 auto;display:flex;align-items:center;gap:12px}
 .bar .v{flex:1;min-width:0}
-.bar .big{font-size:26px;font-weight:700;color:var(--acc-ink);line-height:1.15}
+.bar .big{font-variant-numeric:tabular-nums;font-size:26px;font-weight:700;color:var(--acc-ink);line-height:1.15}
 .bar .sm{font-size:14px;color:var(--muted)}
 .bar .btn{flex:none;padding:0 18px}
 footer{font-size:14px;color:var(--muted);text-align:center;line-height:1.6;margin:20px 0}
@@ -84,6 +90,11 @@ footer .thanks{background:var(--card);border:1px solid var(--line);border-radius
 footer a{color:var(--acc)}
 .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40}
 .toast.show{opacity:1}
+.sug .empty{padding:12px 14px;color:var(--soft);font-size:15px}
+.theme{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.hello{background:var(--acc-soft);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:4px 0 14px;font-size:16px;line-height:1.5}
+.hello b{display:block;font-size:17px;margin-bottom:2px}
+.copyk{display:block;width:100%;margin-top:10px;min-height:48px;border-radius:12px;border:1.5px solid var(--acc);background:var(--card);color:var(--acc-ink);font-weight:700;font-size:17px;font-family:inherit;cursor:pointer}
 [hidden]{display:none!important}
 @media (max-width:380px){body{font-size:17px}.bar .big{font-size:22px}}
 </style>
@@ -93,8 +104,10 @@ footer a{color:var(--acc)}
 <header>
   <div class="logo" aria-label="logo">LOGO</div>
   <div class="title"><b>JOLAQY</b><span data-t="tag"></span></div>
+  <button class="theme" id="theme" aria-label="theme">◐</button>
   <div class="langs"><button data-l="kk">ҚАЗ</button><button data-l="ru">РУС</button></div>
 </header>
+<div class="hello"><b data-t="helloT"></b><span data-t="helloD"></span><button class="copyk" id="copyK"><span>+7 708 949 81 93</span> · <span data-t="copyShort"></span></button></div>
 
 <div class="seg" id="modes">
   <button data-m="ride" data-t="mRide"></button>
@@ -116,7 +129,7 @@ footer a{color:var(--acc)}
 
 <section class="card">
   <h3 data-t="car"></h3>
-  <div><label class="lbl" data-t="model"></label><select id="car"></select></div>
+  <div><label class="lbl" data-t="model"></label><div class="place" id="carBox"></div><input type="hidden" id="car"></div>
   <div class="row field">
     <div><label class="lbl" data-t="cons"></label><input type="number" id="cons" inputmode="decimal" step="0.1"></div>
     <div><label class="lbl" data-t="fuel"></label><select id="fuel"></select></div>
@@ -179,8 +192,7 @@ footer a{color:var(--acc)}
 </section>
 
 <footer>
-  <div class="thanks" data-t="thanks"></div>
-  <div data-t="disc"></div>
+    <div data-t="disc"></div>
   <div style="margin-top:6px"><a href="https://github.com/nura1ievkrn/jolaky">GitHub</a> · Kayrali Nuraliyev</div>
 </footer>
 </div>
@@ -192,20 +204,45 @@ footer a{color:var(--acc)}
 <div class="toast" id="toast"></div>
 
 <script>
-const CITIES=[["Астана",51.169,71.449],["Алматы",43.238,76.946],["Шымкент",42.341,69.590],["Қарағанды",49.806,73.085],["Ақтөбе",50.283,57.167],["Тараз",42.900,71.367],["Павлодар",52.287,76.967],["Өскемен",49.948,82.628],["Семей",50.411,80.227],["Атырау",47.094,51.924],["Қостанай",53.214,63.625],["Қызылорда",44.853,65.509],["Орал",51.233,51.367],["Петропавл",54.865,69.135],["Ақтау",43.650,51.160],["Теміртау",50.054,72.964],["Түркістан",43.297,68.252],["Көкшетау",53.283,69.383],["Талдықорған",45.017,78.383],["Екібастұз",51.723,75.322],["Жезқазған",47.783,67.767],["Балқаш",46.848,74.995],["Қонаев",43.867,77.067],["Щучинск",52.937,70.189],["Жаңаөзен",43.341,52.861],["Кентау",43.517,68.517],["Рудный",52.967,63.117],["Сәтбаев",47.900,67.533],["Степногорск",52.350,71.883],["Риддер",50.350,83.517]].map(c=>({name:c[0],lat:c[1],lon:c[2],kind:"city"}));
+const norm=x=>(x||"").toLowerCase().replace(/[әғқңөұүһіё]/g,c=>({"ә":"а","ғ":"г","қ":"к","ң":"н","ө":"о","ұ":"у","ү":"у","һ":"х","і":"и","ё":"е"}[c]));
+const CITIES=[["Астана",51.169,71.449,"rep","","Нур-Султан Акмола"],["Алматы",43.238,76.946,"rep","",""],["Шымкент",42.341,69.590,"rep","",""],
+["Семей",50.411,80.227,"obl","Абай обл.","Семипалатинск"],["Аягөз",47.965,80.439,"city","Абай обл.","Аягуз"],["Курчатов",50.756,78.541,"city","Абай обл.",""],["Шар",49.586,81.048,"city","Абай обл.","Чарск"],
+["Көкшетау",53.283,69.383,"obl","Ақмола обл.","Кокчетав"],["Ақкөл",51.995,70.942,"city","Ақмола обл.",""],["Атбасар",51.809,68.358,"city","Ақмола обл.",""],["Державинск",51.100,66.312,"city","Ақмола обл.",""],["Ерейментау",51.623,73.104,"city","Ақмола обл.",""],["Есіл",51.956,66.404,"city","Ақмола обл.","Есиль"],["Макинск",52.633,70.417,"city","Ақмола обл.",""],["Степногорск",52.350,71.883,"city","Ақмола обл.",""],["Степняк",52.833,70.783,"city","Ақмола обл.",""],["Щучинск",52.937,70.189,"city","Ақмола обл.","Бурабай"],["Қосшы",51.050,71.380,"city","Ақмола обл.","Косшы"],
+["Ақтөбе",50.283,57.167,"obl","Ақтөбе обл.",""],["Алға",49.903,57.335,"city","Ақтөбе обл.",""],["Жем",48.783,58.083,"city","Ақтөбе обл.","Эмба"],["Қандыағаш",49.471,57.417,"city","Ақтөбе обл.","Кандыагаш"],["Темір",49.141,57.124,"city","Ақтөбе обл.",""],["Хромтау",50.250,58.433,"city","Ақтөбе обл.",""],["Шалқар",47.833,59.617,"city","Ақтөбе обл.","Челкар"],
+["Қонаев",43.867,77.067,"obl","Алматы обл.","Капшагай Конаев"],["Есік",43.355,77.455,"city","Алматы обл.","Иссык"],["Қаскелең",43.200,76.620,"city","Алматы обл.","Каскелен"],["Талғар",43.303,77.240,"city","Алматы обл.",""],
+["Талдықорған",45.017,78.383,"obl","Жетісу обл.","Талдыкорган"],["Жаркент",44.163,79.999,"city","Жетісу обл.",""],["Сарқанд",45.410,79.917,"city","Жетісу обл.","Саркан"],["Текелі",44.830,78.824,"city","Жетісу обл.","Текели"],["Үшарал",46.169,80.939,"city","Жетісу обл.","Ушарал"],["Үштөбе",45.251,77.980,"city","Жетісу обл.","Уштобе"],
+["Атырау",47.094,51.924,"obl","Атырау обл.","Гурьев"],["Құлсары",46.953,54.019,"city","Атырау обл.","Кульсары"],
+["Өскемен",49.948,82.628,"obl","ШҚО","Усть-Каменогорск"],["Алтай",49.718,84.278,"city","ШҚО","Зыряновск"],["Зайсан",47.467,84.867,"city","ШҚО",""],["Риддер",50.345,83.512,"city","ШҚО","Лениногорск"],["Серебрянск",49.689,83.290,"city","ШҚО",""],["Шемонаиха",50.628,81.906,"city","ШҚО",""],
+["Тараз",42.900,71.367,"obl","Жамбыл обл.","Джамбул"],["Жаңатас",43.567,69.750,"city","Жамбыл обл.","Жанатас"],["Қаратау",43.177,70.461,"city","Жамбыл обл.","Каратау"],["Шу",43.598,73.761,"city","Жамбыл обл.","Чу"],
+["Жезқазған",47.783,67.767,"obl","Ұлытау обл.","Жезказган"],["Қаражал",48.003,70.789,"city","Ұлытау обл.","Каражал"],["Сәтбаев",47.900,67.533,"city","Ұлытау обл.","Сатпаев"],
+["Орал",51.233,51.367,"obl","БҚО","Уральск"],["Ақсай",51.171,53.003,"city","БҚО","Аксай"],
+["Қарағанды",49.806,73.085,"obl","Қарағанды обл.","Караганда"],["Абай",49.631,72.859,"city","Қарағанды обл.",""],["Балқаш",46.848,74.995,"city","Қарағанды обл.","Балхаш"],["Приозерск",46.033,73.700,"city","Қарағанды обл.",""],["Саран",49.790,72.840,"city","Қарағанды обл.",""],["Теміртау",50.054,72.964,"city","Қарағанды обл.","Темиртау"],["Шахтинск",49.710,72.587,"city","Қарағанды обл.",""],
+["Қостанай",53.214,63.625,"obl","Қостанай обл.","Кустанай"],["Арқалық",50.248,66.911,"city","Қостанай обл.","Аркалык"],["Лисаков",52.537,62.493,"city","Қостанай обл.","Лисаковск"],["Рудный",52.967,63.117,"city","Қостанай обл.",""],["Тобыл",53.170,63.510,"city","Қостанай обл.","Тобол Затобольск"],
+["Қызылорда",44.853,65.509,"obl","Қызылорда обл.","Кзыл-Орда"],["Арал",46.800,61.667,"city","Қызылорда обл.","Аральск"],["Қазалы",45.763,62.101,"city","Қызылорда обл.","Казалинск"],["Байқоңыр",45.617,63.317,"city","Қызылорда обл.","Байконур"],
+["Ақтау",43.650,51.160,"obl","Маңғыстау обл.","Шевченко"],["Жаңаөзен",43.341,52.861,"city","Маңғыстау обл.","Новый Узень"],["Форт-Шевченко",44.509,50.263,"city","Маңғыстау обл.",""],
+["Павлодар",52.287,76.967,"obl","Павлодар обл.",""],["Ақсу",52.041,76.927,"city","Павлодар обл.","Аксу Ермак"],["Екібастұз",51.723,75.322,"city","Павлодар обл.","Экибастуз"],
+["Петропавл",54.865,69.135,"obl","СҚО","Петропавловск"],["Булаев",54.905,70.443,"city","СҚО","Булаево"],["Мамлют",54.937,68.539,"city","СҚО","Мамлютка"],["Сергеев",53.880,67.416,"city","СҚО","Сергеевка"],["Тайынша",53.848,69.764,"city","СҚО","Тайынша"],
+["Түркістан",43.297,68.252,"obl","Түркістан обл.","Туркестан"],["Арыс",42.430,68.810,"city","Түркістан обл.",""],["Жетісай",40.775,68.327,"city","Түркістан обл.","Жетысай"],["Кентау",43.517,68.517,"city","Түркістан обл.",""],["Ленгер",42.183,69.883,"city","Түркістан обл.",""],["Сарыағаш",41.460,69.170,"city","Түркістан обл.","Сарыагаш"],["Шардара",41.258,67.969,"city","Түркістан обл.",""]].map(c=>({name:c[0],lat:c[1],lon:c[2],kind:c[3],area:c[4],key:norm(c[0]+" "+c[5])}));
 // [атауы, жолаушы орны, л/100км, жанармай, тозу ₸/км]
 const CARS=[
- ["Toyota Camry",4,9,"ai92",14],["Hyundai Accent",4,7,"ai92",11],["Kia Rio",4,7,"ai92",11],["Chevrolet Cobalt",4,7.5,"ai92",10],
- ["Chevrolet Nexia / Gentra",4,7.5,"ai92",10],["Lada Granta / Vesta",4,7.5,"ai92",10],["Hyundai Elantra",4,7.5,"ai92",12],
- ["Hyundai Sonata / Kia K5",4,8.5,"ai92",13],["Toyota Corolla",4,7,"ai92",11],["Hyundai Tucson / Kia Sportage",4,9,"ai92",14],
- ["Toyota RAV4",4,8.5,"ai92",14],["Toyota Land Cruiser Prado",4,11.5,"ai95",18],["Toyota Land Cruiser 200 / 300",6,14,"ai95",22],
- ["Toyota Alphard",6,11,"ai95",18],["Toyota Estima",6,10,"ai92",15],["Honda Odyssey",6,10,"ai92",15],
- ["Hyundai Starex / Staria",8,11,"dt",16],["Mercedes Sprinter",14,12,"dt",20],["ГАЗель",12,14,"ai92",18],["custom",4,8,"ai92",12]];
+ ["Toyota Camry",4,9,"ai92",14,"камри"],["Hyundai Accent",4,7,"ai92",11,"акцент"],["Kia Rio",4,7,"ai92",11,"рио"],["Chevrolet Cobalt",4,7.5,"ai92",10,"кобальт шевроле"],
+ ["Chevrolet Nexia / Gentra",4,7.5,"ai92",10,"нексия жентра"],["Chevrolet Onix",4,6.5,"ai92",10,"оникс"],["Chevrolet Tracker",4,7,"ai92",11,"трекер"],["Chevrolet Malibu",4,8.5,"ai92",13,"малибу"],
+ ["Lada Granta / Vesta",4,7.5,"ai92",10,"лада гранта веста"],["Lada Largus",6,9,"ai92",11,"ларгус лада"],["Lada Niva",4,10,"ai92",11,"нива лада"],
+ ["Hyundai Elantra",4,7.5,"ai92",12,"элантра"],["Hyundai Sonata / Kia K5",4,8.5,"ai92",13,"соната к5"],["Hyundai Creta",4,7.5,"ai92",11,"крета"],
+ ["Hyundai Tucson / Kia Sportage",4,9,"ai92",14,"туссан спортейдж"],["Hyundai Santa Fe / Kia Sorento",6,9.5,"ai92",15,"санта фе соренто"],["Hyundai Palisade",7,11,"ai92",17,"палисад"],
+ ["Kia Carnival",7,11,"ai92",16,"карнивал"],["Toyota Corolla",4,7,"ai92",11,"королла"],["Toyota RAV4",4,8.5,"ai92",14,"рав4"],["Toyota Highlander",6,11,"ai92",16,"хайлендер"],
+ ["Toyota Land Cruiser Prado",4,11.5,"ai95",18,"прадо крузак"],["Toyota Land Cruiser 200 / 300",6,14,"ai95",22,"ленд крузер крузак"],["Lexus RX",4,11,"ai95",18,"лексус"],["Lexus LX",6,15,"ai95",24,"лексус"],
+ ["Toyota Alphard",6,11,"ai95",18,"альфард"],["Toyota Estima",6,10,"ai92",15,"эстима"],["Toyota Sienna",7,10,"ai92",15,"сиенна"],["Honda Odyssey",6,10,"ai92",15,"одиссей"],["Honda CR-V",4,9,"ai92",14,"црв"],
+ ["Mitsubishi Pajero",4,12,"ai92",17,"паджеро"],["Mitsubishi Outlander",4,9,"ai92",14,"аутлендер"],["Nissan X-Trail",4,9,"ai92",14,"икстрейл ниссан"],["Subaru Forester",4,9.5,"ai92",14,"форестер субару"],
+ ["Volkswagen Polo",4,7,"ai92",11,"поло фольксваген"],["Skoda Octavia",4,7,"ai92",12,"октавия шкода"],["Mercedes E-класс",4,9,"ai95",18,"мерс мерседес"],["BMW 5",4,9.5,"ai95",18,"бмв"],
+ ["Daewoo Matiz / Chevrolet Spark",3,6,"ai92",8,"матиз спарк"],["Haval Jolion",4,8,"ai92",12,"хавал джолион"],["Chery Tiggo 7",4,8.5,"ai92",12,"чери тигго"],["Geely Monjaro",4,9,"ai95",15,"джили монжаро"],["Changan CS55",4,8.5,"ai92",12,"чанган"],
+ ["Hyundai Starex / Staria",8,11,"dt",16,"старекс стария"],["Toyota Hiace",12,11,"dt",17,"хайс"],["Ford Transit",14,11,"dt",18,"форд транзит"],["Mercedes Sprinter",14,12,"dt",20,"спринтер мерседес"],
+ ["ГАЗель",12,14,"ai92",18,"газель gazelle"],["УАЗ «Буханка»",8,16,"ai92",15,"уаз буханка"],["Hyundai Porter / Kia Bongo",2,10,"dt",13,"портер бонго жук"],["custom",4,8,"ai92",12,"другая басқа"]];
 // 2026 ж. қараша, ел бойынша орташа баға
 const FUELS={ai92:255,ai95:316,dt:357,gas:0};
 
 const T={
-kk:{tag:"Жол ақысын әділ есептеу",mRide:"Жолаушы",mDeliv:"Жеткізу",route:"Маршрут",from:"Қайдан",to:"Қайда",
+kk:{helloT:"Сәлеметсіз бе!",helloD:"JOLAQY-ді ЕНУ студенті Қайырәлі жалғыз жасады. Мұнда жарнама жоқ және болмайды. Көмегі тисе, жобаны Kaspi арқылы кез келген сомамен қолдай аласыз:",copyShort:"көшіру",carSearch:"Көлік атын жазыңыз, мысалы Camry",noFound:"Табылмады. Басқаша жазып көріңіз.",searching:"Ізделуде…",tag:"Жол ақысын әділ есептеу",mRide:"Жолаушы",mDeliv:"Жеткізу",route:"Маршрут",from:"Қайдан",to:"Қайда",
  addStop:"＋ Аралық аялдама қосу",stop:"Аялдама",search:"Қала немесе ауыл атауын жазыңыз",km:"Қашықтық, км",
  kmAuto:h=>`Жол бойынша есептелді · жолда шамамен ${h}`,kmApprox:"Шамамен есептелді. Қажет болса, өзіңіз түзетіңіз.",kmWait:"Қашықтық есептелуде…",
  car:"Көлік",model:"Көлік түрі",custom:"Басқа көлік",cons:"Шығын, л/100 км",fuel:"Жанармай",ai92:"АИ-92",ai95:"АИ-95",dt:"Дизель",gas:"Газ",
@@ -225,7 +262,7 @@ kk:{tag:"Жол ақысын әділ есептеу",mRide:"Жолаушы",mDe
  copy:"Көшіру",send:"Жіберу",copied:"Көшірілді",msgHead:"Жол ақысы",price2:"Бағасы",
  thanks:"JOLAQY тегін әрі жарнамасыз. Пайдасы тиіп, жобаны қолдағыңыз келсе, Kaspi арқылы кез келген сома жібере аласыз: +7 708 949 81 93 (Қайырәлі Н.). Рахмет!",
  disc:"Есеп шамамен: нақты шығын жолға, жүргізуге және көліктің жағдайына байланысты. Деректеріңіз ешқайда жіберілмейді."},
-ru:{tag:"Честный расчёт за дорогу",mRide:"Пассажиры",mDeliv:"Доставка",route:"Маршрут",from:"Откуда",to:"Куда",
+ru:{helloT:"Здравствуйте!",helloD:"JOLAQY сделал один студент ЕНУ — Қайырәлі. Здесь нет и не будет рекламы. Если сервис помог, можно поддержать его любой суммой на Kaspi:",copyShort:"скопировать",carSearch:"Введите марку, например Camry",noFound:"Не найдено. Попробуйте иначе.",searching:"Ищем…",tag:"Честный расчёт за дорогу",mRide:"Пассажиры",mDeliv:"Доставка",route:"Маршрут",from:"Откуда",to:"Куда",
  addStop:"＋ Добавить остановку",stop:"Остановка",search:"Введите город или село",km:"Расстояние, км",
  kmAuto:h=>`Посчитано по дорогам · в пути около ${h}`,kmApprox:"Посчитано примерно. При необходимости поправьте.",kmWait:"Считаем расстояние…",
  car:"Машина",model:"Модель",custom:"Другая машина",cons:"Расход, л/100 км",fuel:"Топливо",ai92:"АИ-92",ai95:"АИ-95",dt:"Дизель",gas:"Газ",
@@ -254,33 +291,38 @@ let legs=null,legsKey="";
 const t=k=>T[S.lang][k];
 const route=()=>[S.pts[0],...S.stops,S.pts[1]].filter(Boolean);
 
-const KIND={city:{kk:"қала",ru:"город"},town:{kk:"кент",ru:"посёлок"},village:{kk:"ауыл",ru:"село"},hamlet:{kk:"ауыл",ru:"аул"},suburb:{kk:"аудан",ru:"район"},locality:{kk:"елді мекен",ru:"нас. пункт"}};
-function placeBox(el,get,set){
-  el.innerHTML=`<input type="text" autocomplete="off" placeholder="${t("search")}"><div class="sug" hidden></div>`;
+const ST={rep:{kk:"респ. маңызы бар қала",ru:"город респ. значения"},obl:{kk:"облыс орталығы",ru:"обл. центр"},city:{kk:"қала",ru:"город"},town:{kk:"кент",ru:"посёлок"},village:{kk:"ауыл",ru:"село"},hamlet:{kk:"ауыл",ru:"аул"},suburb:{kk:"аудан",ru:"район"},locality:{kk:"елді мекен",ru:"нас. пункт"}};
+function combo(el,o){
+  el.innerHTML=`<input type="text" autocomplete="off" placeholder="${o.ph}"><div class="sug" hidden></div>`;
   const inp=el.querySelector("input"),sug=el.querySelector(".sug");
-  inp.value=get()?get().name:"";
-  let timer,ctl;
-  const show=list=>{sug.innerHTML=list.map((p,i)=>`<button type="button" data-i="${i}">${p.name}${p.kind&&KIND[p.kind]?`<span class="tag">${KIND[p.kind][S.lang]}</span>`:""}${p.area?`<small>${p.area}</small>`:""}</button>`).join("");sug.hidden=!list.length;sug._list=list;};
-  inp.addEventListener("focus",()=>{inp.select();show(CITIES.slice(0,8));});
+  const cur=()=>o.get()?o.title(o.get()):"";inp.value=cur();
+  let timer,ctl,list=[];
+  const show=(l,wait)=>{list=l;sug.innerHTML=l.length?l.map((p,i)=>`<button type="button" data-i="${i}">${o.row(p)}</button>`).join(""):`<div class="empty">${t(wait?"searching":"noFound")}</div>`;sug.hidden=false;};
+  const pick=p=>{o.set(p);inp.value=o.title(p);sug.hidden=true;inp.blur();};
+  inp.addEventListener("focus",()=>{inp.select();show(o.local(""));});
   inp.addEventListener("input",()=>{
-    const q=inp.value.trim().toLowerCase();clearTimeout(timer);
-    const local=CITIES.filter(c=>c.name.toLowerCase().startsWith(q)).slice(0,6);
-    show(q?local:CITIES.slice(0,8));
-    if(q.length<2)return;
-    timer=setTimeout(async()=>{
-      try{ctl&&ctl.abort();ctl=new AbortController();
-        const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=kz&limit=8&addressdetails=1&accept-language=${S.lang}&q=${encodeURIComponent(inp.value)}`,{signal:ctl.signal});
-        const j=await r.json();
-        const remote=j.filter(x=>x.class==="place"||x.class==="boundary").map(x=>{const a=x.address||{};return{name:x.name||x.display_name.split(",")[0],lat:+x.lat,lon:+x.lon,kind:["city","town","village","hamlet","suburb"].includes(x.addresstype)?x.addresstype:"locality",area:[a.county,a.state].filter(Boolean).join(", ")};});
-        const seen=new Set(local.map(c=>c.name));
-        show([...local,...remote.filter(p=>!seen.has(p.name))].slice(0,8));
-      }catch{}
-    },450);
+    const raw=inp.value.trim(),q=norm(raw),loc=o.local(q);clearTimeout(timer);
+    const rem=o.remote&&q.length>=2;show(loc,rem);
+    if(rem)timer=setTimeout(async()=>{try{ctl&&ctl.abort();ctl=new AbortController();
+      const r=await o.remote(raw,ctl.signal);const seen=new Set(loc.map(x=>norm(x.name)));
+      if(norm(inp.value.trim())===q)show([...loc,...r.filter(x=>!seen.has(norm(x.name)))].slice(0,20));}catch{}},350);
   });
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&list[0]){e.preventDefault();pick(list[0]);}});
   sug.addEventListener("mousedown",e=>e.preventDefault());
-  sug.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const p=sug._list[+b.dataset.i];set(p);inp.value=p.name;sug.hidden=true;inp.blur();changedRoute();});
-  inp.addEventListener("blur",()=>setTimeout(()=>{sug.hidden=true;inp.value=get()?get().name:"";},150));
+  sug.addEventListener("click",e=>{const b=e.target.closest("button");if(b)pick(list[+b.dataset.i]);});
+  inp.addEventListener("blur",()=>setTimeout(()=>{sug.hidden=true;inp.value=cur();},150));
 }
+function placeBox(el,get,set){combo(el,{ph:t("search"),get,title:p=>p.name,set:p=>{set(p);changedRoute();},
+  row:p=>`${p.name}<span class="tag">${(ST[p.kind]||ST.locality)[S.lang]}</span>${p.area?`<small>${p.area}</small>`:""}`,
+  local:q=>CITIES.filter(c=>!q||c.key.includes(q)).sort((a,b)=>q?(b.key.startsWith(q)-a.key.startsWith(q)):0).slice(0,q?12:200),
+  remote:async(q,signal)=>{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=kz&limit=10&addressdetails=1&accept-language=${S.lang}&q=${encodeURIComponent(q)}`,{signal});
+    return (await r.json()).filter(x=>x.class==="place"||x.class==="boundary").map(x=>{const a=x.address||{};return{name:x.name||x.display_name.split(",")[0],lat:+x.lat,lon:+x.lon,kind:["city","town","village","hamlet","suburb"].includes(x.addresstype)?x.addresstype:"locality",area:[a.county,a.state].filter(Boolean).join(", ")};});}});}
+const carName=c=>c[0]==="custom"?t("custom"):c[0];
+function carBox(){combo($("carBox"),{ph:t("carSearch"),get:()=>CARS[$("car").value],title:carName,
+  set:c=>{$("car").value=CARS.indexOf(c);applyCar($("car").value);renderPeople();calc();},
+  row:c=>`${carName(c)}<span class="tag">${t("seats")(c[1])}</span><small>${c[2]} л/100 км · ${t(c[3])}</small>`,
+  local:q=>CARS.filter(c=>!q||norm(c[0]+" "+c[5]).includes(q))});}
+function applyTheme(){const d=S.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=d;document.querySelector('meta[name=theme-color]').content=d==="dark"?"#111312":"#f2f3f0";}
 
 const hav=(a,b)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lon-a.lon);const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));};
 let rid=0;
@@ -302,7 +344,6 @@ async function changedRoute(){
 }
 
 function fillSelects(){
-  $("car").innerHTML=CARS.map((c,i)=>`<option value="${i}">${c[0]==="custom"?t("custom"):`${c[0]} · ${t("seats")(c[1])}`}</option>`).join("");
   $("fuel").innerHTML=Object.keys(FUELS).map(k=>`<option value="${k}">${t(k)}</option>`).join("");
 }
 function applyCar(i){const c=CARS[i];$("cons").value=c[2];$("fuel").value=c[3];$("price").value=FUELS[c[3]]||"";$("wear").value=c[4];S.count=c[1];}
@@ -330,7 +371,7 @@ function renderAll(){
   const car=$("car").value,fuel=$("fuel").value;fillSelects();if(car)$("car").value=car;if(fuel)$("fuel").value=fuel;
   placeBox(document.querySelector('[data-p="0"]'),()=>S.pts[0],v=>S.pts[0]=v);
   placeBox(document.querySelector('[data-p="1"]'),()=>S.pts[1],v=>S.pts[1]=v);
-  renderStops();renderPeople();calc();
+  carBox();renderStops();renderPeople();calc();
 }
 
 const num=id=>Math.max(0,parseFloat($(id).value)||0);
@@ -408,7 +449,8 @@ S.stops=(S.stops||[]).filter(Boolean);
 document.querySelector(".langs").onclick=e=>{if(e.target.dataset.l){S.lang=e.target.dataset.l;renderAll();}};
 $("modes").onclick=e=>{const m=e.target.dataset.m;if(m){S.mode=m;if(m==="deliv")S.stops=[];renderAll();changedRoute();}};
 $("addStop").onclick=()=>{S.stops.push(null);renderStops();const ins=$("stops").querySelectorAll("input");ins[ins.length-1]?.focus();};
-$("car").onchange=()=>{applyCar($("car").value);renderPeople();calc();};
+$("theme").onclick=()=>{S.theme=document.documentElement.dataset.theme==="dark"?"light":"dark";applyTheme();save();};
+$("copyK").onclick=async()=>{try{await navigator.clipboard.writeText("+77089498193");}catch{}toast(t("copied"));};
 $("fuel").onchange=()=>{$("price").value=FUELS[$("fuel").value]||"";calc();};
 $("pMinus").onclick=()=>{if(S.count>1){S.count--;renderPeople();calc();}};
 $("pPlus").onclick=()=>{if(S.count<30){S.count++;renderPeople();calc();}};
@@ -422,7 +464,7 @@ document.querySelectorAll(".sw input").forEach(i=>i.addEventListener("change",ca
 $("bCopy").onclick=async()=>{try{await navigator.clipboard.writeText(calc.msg);}catch{}toast(t("copied"));};
 $("barShare").onclick=async()=>{if(navigator.share){try{await navigator.share({text:calc.msg});return;}catch{}}$("result").scrollIntoView({behavior:"smooth"});};
 
-renderAll();changedRoute();
+applyTheme();renderAll();changedRoute();
 </script>
 <script data-goatcounter="https://gradesplus.goatcounter.com/count" data-goatcounter-settings='{"path":"/jolaky"}' async src="//gc.zgo.at/count.js"></script>
 </body>
