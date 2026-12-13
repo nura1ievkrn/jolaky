@@ -171,6 +171,9 @@ footer{text-align:center;font-size:13px;color:var(--muted);margin:12px 0 24px;li
 .toast.show{opacity:1}
 input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}input[type=number]{-moz-appearance:textfield}
 .sw .i{margin-left:6px}
+.trow{display:flex;align-items:center;gap:12px;margin-top:12px;padding-left:24px;flex-wrap:wrap}.trow .lbl{margin:0}
+.trow input{width:120px!important;min-height:44px!important;font-family:"IBM Plex Mono",monospace}
+.arr{font-size:14px;color:var(--acc-ink)}
 .datein{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .when{position:relative}.when button[data-d="pick"]{flex:1.4}
 .kbox{margin:12px auto 0;max-width:340px;background:var(--card);border:1px solid var(--hair2);border-radius:12px;padding:16px;text-align:left;color:var(--ink2)}
@@ -203,6 +206,7 @@ input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appear
   <div class="rmeta"><button class="link" id="addStop"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-t="addStop"></span></button><label class="km"><input type="number" id="km" inputmode="decimal">км</label></div>
   <div class="hint" id="kmHint"></div>
   <div class="when" id="when"></div><input type="date" id="dateIn" class="datein" aria-label="date">
+  <div class="trow"><label class="lbl" for="timeIn" data-t="depart"></label><input type="time" id="timeIn" step="300"><span class="arr" id="arr"></span></div>
   <div class="recent" id="recent"></div>
 </section>
 
@@ -314,7 +318,7 @@ const CARS=[
 
 const FUELS={ai92:255,ai95:316,dt:357,gas:0};
 const T={
-kk:{pickDay:"Басқа күн",wxFar:"Ауа райы болжамы тек алдағы 16 күнге шығады. Сапар жақындағанда қайта қараңыз.",tripDay:"Сапар күні",mon:["қаңтар","ақпан","наурыз","сәуір","мамыр","маусым","шілде","тамыз","қыркүйек","қазан","қараша","желтоқсан"],wd:["Жс","Дс","Сс","Ср","Бс","Жм","Сб"],h1:"Қайда барасыз?",h2:"Көлік",wxT:"Жолдағы ауа райы",days:["Бүгін","Ертең","Бүрсігүні"],mid:"Жол ортасы",wxOk:"Ауа райы жақсы, жолыңыз болсын",wxErr:"Ауа райын жүктеу мүмкін болмады.",
+kk:{depart:"Шығу уақыты",arrive:"Жетесіз шамамен",departL:"Шығу",pickDay:"Басқа күн",wxFar:"Ауа райы болжамы тек алдағы 16 күнге шығады. Сапар жақындағанда қайта қараңыз.",tripDay:"Сапар күні",mon:["қаңтар","ақпан","наурыз","сәуір","мамыр","маусым","шілде","тамыз","қыркүйек","қазан","қараша","желтоқсан"],wd:["Жс","Дс","Сс","Ср","Бс","Жм","Сб"],h1:"Қайда барасыз?",h2:"Көлік",wxT:"Жолдағы ауа райы",days:["Бүгін","Ертең","Бүрсігүні"],mid:"Жол ортасы",wxOk:"Ауа райы жақсы, жолыңыз болсын",wxErr:"Ауа райын жүктеу мүмкін болмады.",
 W:{0:"Ашық",1:"Негізінен ашық",2:"Бұлтты",3:"Бұлыңғыр",45:"Тұман",51:"Сіркіреме",61:"Жаңбыр",66:"Мұзды жаңбыр",71:"Қар",80:"Нөсер",85:"Қалың қар",95:"Найзағай"},
 wn:{blizzard:["Боран қаупі", "Қар мен қатты жел күтіледі. Жол жабылуы мүмкін, шығар алдында жол жағдайын тексеріңіз."],snow:["Қар жауады", "Жол тайғақ болады. Жылдамдықты азайтыңыз, жолға көбірек уақыт бөліңіз."],ice:["Көктайғақ", "Мұзды жаңбыр жауады. Жол өте тайғақ, мүмкін болса, сапарды кейінге қалдырыңыз."],fog:["Тұман", "Көріну нашар. Шамдарды қосып, арақашықтықты сақтаңыз."],wind:["Қатты жел", "Екпіні {g} м/с-қа дейін. Рульді мықтап ұстаңыз."],frost:["Қатты аяз", "{t}°C-қа дейін суытады. Бакты толтырып, жылы киім мен су алыңыз."],heat:["Ыстық", "{t}°C-қа дейін. Су алыңыз, ұзақ аялдамада көлік ішінде отырмаңыз."],storm:["Найзағай","Нөсер мен найзағай болуы мүмкін."],rain:["Жаңбыр","Жол тайғақ болуы мүмкін, жылдамдықты азайтыңыз."]},wage:"Жүргізушінің табысы, ₸/сағат",wageL:"Жүргізушінің еңбегі",i:{
 wx:"Таңдалған күнгі жолдың басындағы, ортасындағы және соңындағы ауа райы болжамы. Дереккөзі: Open-Meteo.",
@@ -349,7 +353,7 @@ market:"inDrive пен такси қызметтеріндегі бір орын
  msgHead:"Жол ақысы",parcelHead:"Сәлемдеме",driverPays:"Жүргізуші",noFound:"Табылмады. Басқаша жазып көріңіз.",searching:"Ізделуде…",
  thx:"JOLAQY — жарнамасыз, тегін студенттік жоба.",thank:"Авторға рахмет айту",kaspiH:"Kaspi Gold арқылы кез келген соманы аудара аласыз. Нөмір экранда толық көрсетілмейді, батырма оны бірден көшіреді.",kcopy:"Kaspi нөмірін көшіру",kcopied:"Нөмір көшірілді. Енді Kaspi қосымшасында «Аударымдар» бөліміне қойыңыз",
  disc:"Есеп шамамен жасалған. Деректеріңіз ешқайда жіберілмейді."},
-ru:{pickDay:"Другой день",wxFar:"Прогноз погоды есть только на 16 дней вперёд. Загляните ближе к поездке.",tripDay:"Дата поездки",mon:["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"],wd:["Вс","Пн","Вт","Ср","Чт","Пт","Сб"],h1:"Куда едете?",h2:"Машина",wxT:"Погода в пути",days:["Сегодня","Завтра","Послезавтра"],mid:"Середина пути",wxOk:"Погода хорошая, счастливого пути",wxErr:"Не удалось загрузить погоду.",
+ru:{depart:"Время выезда",arrive:"Прибытие около",departL:"Выезд",pickDay:"Другой день",wxFar:"Прогноз погоды есть только на 16 дней вперёд. Загляните ближе к поездке.",tripDay:"Дата поездки",mon:["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"],wd:["Вс","Пн","Вт","Ср","Чт","Пт","Сб"],h1:"Куда едете?",h2:"Машина",wxT:"Погода в пути",days:["Сегодня","Завтра","Послезавтра"],mid:"Середина пути",wxOk:"Погода хорошая, счастливого пути",wxErr:"Не удалось загрузить погоду.",
 W:{0:"Ясно",1:"В основном ясно",2:"Облачно",3:"Пасмурно",45:"Туман",51:"Морось",61:"Дождь",66:"Ледяной дождь",71:"Снег",80:"Ливень",85:"Снегопад",95:"Гроза"},
 wn:{blizzard:["Риск бурана","Снег и сильный ветер. Дорогу могут закрыть, перед выездом проверьте обстановку."],snow:["Снег", "Дорога будет скользкой. Снизьте скорость, заложите больше времени на дорогу."],ice:["Гололёд","Ледяной дождь. Дорога очень скользкая, по возможности перенесите поездку."],fog:["Туман","Плохая видимость. Включите фары, держите дистанцию."],wind:["Сильный ветер","Порывы до {g} м/с. Крепче держите руль."],frost:["Сильный мороз", "До {t}°C. Заправьте полный бак, возьмите тёплую одежду и воду."],heat:["Жара", "До {t}°C. Возьмите воду, на долгих стоянках не сидите в машине."],storm:["Гроза","Возможны ливень и гроза."],rain:["Дождь","Дорога может быть скользкой, снизьте скорость."]},wage:"Заработок водителя, ₸/час",wageL:"Работа водителя",i:{
 wx:"Прогноз на выбранный день для начала, середины и конца пути. Данные Open-Meteo.",
@@ -569,12 +573,13 @@ function calc(){
     }
     msg=`${t("parcelHead")}: ${where} (${n} × ${kg} кг)\n${lbl}: ${big}`;
   }
-  if(S.date)msg+=`\n${t("tripDay")}: ${dateLabel(S.date)}`;
+  if(S.date)msg+=`\n${t("tripDay")}: ${dateLabel(S.date)}`+(S.time?`, ${t("departL")} ${S.time}`:"");
+  {const hh=(durS||km/75*3600)/3600;let a="";if(S.time&&km){const [H,M]=S.time.split(":").map(Number);const tot=H*60+M+Math.round(hh*60);const dd=Math.floor(tot/1440);a=`${t("arrive")} ${String(Math.floor(tot%1440/60)).padStart(2,"0")}:${String(tot%60).padStart(2,"0")}${dd?` (+${dd} ${S.lang==="kk"?"күн":"д."})`:""}`;msg+=`\n${a}`;}$("arr").textContent=a;}
   const kaspi=$("kaspi").value.trim();if(kaspi)msg+=`\nKaspi: ${kaspi}`;
   $("bd").innerHTML=rows.map(r=>`<tr class="${r.off?"off":""}"><td><label><input type="checkbox" data-k="${r.key}" ${r.off?"":"checked"}>${r.label}</label></td><td>${fmt(r.val)}</td></tr>`).join("")+`<tr class="tot"><td>${t("total")}</td><td>${fmt(R(total))}</td></tr>`;
   $("mk").hidden=!mkH||!km;$("mk").innerHTML=mkH;$("factsCard").hidden=!factsH||!km;if(factsH)$("facts").innerHTML=factsH.map(f=>`<div class="frow"><span>${f[1]}</span><b>${f[0]}</b></div>`).join("");
   {const a=pts[0],z=pts[pts.length-1];$("tkRoute").innerHTML=a&&z?`<span>${a.name}</span><i></i><span>${z.name}</span>`:"";
-   const hh=(durS||km/75*3600)/3600;$("tkMeta").innerHTML=km?`<span>${dateLabel(S.date||isoD(today0()))}</span><span>${Math.round(km)} км</span><span>${fmtH(hh)}</span>${pts.length>2?`<span>${pts.length-2} ${S.lang==="kk"?"аялдама":"ост."}</span>`:""}`:"";}
+   const hh=(durS||km/75*3600)/3600;$("tkMeta").innerHTML=km?`<span>${dateLabel(S.date||isoD(today0()))}${S.time?", "+S.time:""}</span><span>${Math.round(km)} км</span><span>${fmtH(hh)}</span>${pts.length>2?`<span>${pts.length-2} ${S.lang==="kk"?"аялдама":"ост."}</span>`:""}`:"";}
   $("rLbl").textContent=lbl;$("rBig").textContent=km?big:"—";$("rSub").textContent=km?sub:t("kmWait");$("rList").innerHTML=list;$("rNote").textContent=note;
   $("barBig").textContent=km?big:"—";$("barSm").textContent=lbl;
   calc.msg=msg;save();
@@ -627,6 +632,7 @@ $("when").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.
   if(d==="pick"){const inp=$("dateIn");inp.min=isoD(today0());const mx=today0();mx.setDate(mx.getDate()+90);inp.max=isoD(mx);inp.value=S.date||inp.min;
     try{inp.showPicker();}catch{inp.focus();inp.click();}return;}
   const x=today0();x.setDate(x.getDate()+(+d));S.date=isoD(x);weather();calc();};
+$("timeIn").addEventListener("change",()=>{S.time=$("timeIn").value;calc();});
 $("dateIn").addEventListener("change",()=>{if($("dateIn").value){S.date=$("dateIn").value;weather();calc();}});
 $("winter").addEventListener("change",()=>{S.winterSet=true;});
 $("recent").onclick=e=>{const i=e.target.dataset.r;if(i!=null){const r=$("recent")._l[+i];S.pts=[r.a,r.b];S.stops=[];renderAll();changedRoute();}};
@@ -642,6 +648,7 @@ document.addEventListener("click",e=>{const b=e.target.closest(".i"),tip=$("tip"
   if(r.bottom+10+tip.offsetHeight>innerHeight-90){tip.style.top=(r.top-10-tip.offsetHeight)+"px";}},true);
 addEventListener("scroll",()=>$("tip").hidden=true,{passive:true});
 document.querySelectorAll("#wage,#pickup").forEach(i=>i.addEventListener("input",calc));
+if(S.time)$("timeIn").value=S.time;
 applyTheme();renderAll();changedRoute();
 </script>
 <script data-goatcounter="https://gradesplus.goatcounter.com/count" data-goatcounter-settings='{"path":"/jolaky"}' async src="//gc.zgo.at/count.js"></script>
