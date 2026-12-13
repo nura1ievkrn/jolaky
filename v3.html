@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JOLAQY — жол ақысын әділ есептеу</title>
+<meta name="description" content="Жол ақысы мен сәлемдеме бағасын әділ есептейді. Тегін, тіркелусіз.">
+<meta name="theme-color" content="#f2f3f0">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f1f2ee;--card:#fff;--field:#f6f7f4;--line:#e3e6e0;--line2:#cdd3cb;--ink:#151916;--muted:#5d655f;--soft:#8b928c;
+ --acc:#1f5c46;--acc2:#2c7a5e;--acc-soft:#e2eee8;--acc-ink:#17453a;--on-acc:#fff;--barbg:rgba(255,255,255,.95);--sh:0 1px 2px rgba(20,30,20,.05),0 4px 16px rgba(20,30,20,.04);color-scheme:light}
+[data-theme=dark]{--bg:#0f1110;--card:#191c1a;--field:#212522;--line:#2a2f2c;--line2:#3a403c;--ink:#eef1ee;--muted:#a7aea9;--soft:#7d847f;
+ --acc:#5fa585;--acc2:#4e9476;--acc-soft:#1b3027;--acc-ink:#9fd3ba;--on-acc:#0c1712;--barbg:rgba(25,28,26,.95);--sh:none;color-scheme:dark}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:18px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;padding-bottom:110px}
+button,input,select{font-family:inherit;color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px}
+header{display:flex;align-items:center;gap:10px;padding:16px 2px 12px}
+.logo{width:40px;height:40px;border-radius:12px;border:1.5px dashed var(--line2);display:grid;place-items:center;color:var(--soft);font-size:10px;flex:none}
+.title{flex:1;min-width:0}.title b{display:block;font-size:19px;letter-spacing:.1em;color:var(--acc-ink);line-height:1.2}.title span{font-size:13px;color:var(--muted)}
+.ic{flex:none;min-width:44px;height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:15px;font-weight:700;cursor:pointer}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;margin-bottom:12px;box-shadow:var(--sh)}
+.seg button{flex:1;border:0;background:none;border-radius:12px;min-height:50px;font-size:17px;font-weight:600;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--acc);color:var(--on-acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.lbl{display:block;font-size:15px;font-weight:600;color:var(--muted);margin-bottom:8px}
+.hint{font-size:14px;color:var(--soft);margin-top:6px}
+input[type=text],input[type=number],input[type=tel],select{width:100%;font-size:18px;background:var(--field);border:1.5px solid transparent;border-radius:14px;padding:12px 14px;min-height:54px;appearance:none;-webkit-appearance:none}
+input:focus,select:focus{outline:none;border-color:var(--acc);background:var(--card)}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:38px}
+/* route */
+.rt{display:flex;gap:8px;align-items:center}
+.rf{flex:1;position:relative;padding-left:24px;display:flex;flex-direction:column;gap:8px}
+.rf::before{content:"";position:absolute;left:7px;top:27px;bottom:27px;border-left:2px dotted var(--line2)}
+.rf .place::before{content:"";position:absolute;left:-23px;top:21px;width:12px;height:12px;border-radius:50%;border:3px solid var(--acc);background:var(--card);box-sizing:border-box}
+.rf>.place:last-child::before{background:var(--acc)}
+.stop{display:flex;gap:6px}.stop .place{flex:1}
+.x{flex:none;width:54px;border-radius:14px;border:0;background:var(--field);color:var(--muted);font-size:18px;cursor:pointer}
+.rmeta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-left:24px}
+.link{background:none;border:0;color:var(--acc-ink);font-size:16px;font-weight:600;padding:8px 0;cursor:pointer}
+.km{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:16px}
+.km input{width:96px!important;min-height:44px!important;text-align:right;font-weight:700}
+#kmHint{padding-left:24px}
+.place{position:relative}
+.sug{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:var(--card);border:1px solid var(--line2);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.14);z-index:20;overflow:auto;max-height:330px;-webkit-overflow-scrolling:touch}
+.sug button{display:block;width:100%;text-align:left;border:0;background:none;padding:12px 14px;font-size:17px;border-top:1px solid var(--line);cursor:pointer}
+.sug button:first-child{border-top:0}
+.sug small{display:block;color:var(--soft);font-size:13px}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--acc-ink);background:var(--acc-soft);border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.sug .empty{padding:12px 14px;color:var(--soft);font-size:15px}
+/* stepper / rows */
+.prow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}
+.prow .lbl{margin:0}
+.stepper{display:flex;align-items:center;background:var(--field);border-radius:16px;padding:4px}
+.stepper button{width:52px;height:52px;border-radius:12px;border:0;background:var(--card);font-size:26px;color:var(--acc-ink);cursor:pointer;box-shadow:var(--sh)}
+.stepper output{min-width:52px;text-align:center;font-size:24px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:48px;min-width:64px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-size:17px;font-weight:600;cursor:pointer}
+.chips button.on{border-color:var(--acc);background:var(--acc-soft);color:var(--acc-ink)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0 2px;cursor:pointer}
+.sw span{font-size:16px}.sw small{display:block;font-size:13px;color:var(--soft)}
+.sw input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;border-radius:20px;background:var(--line2);position:relative;cursor:pointer;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .2s}
+.sw input:checked{background:var(--acc)}.sw input:checked::after{left:23px}
+.pp{display:flex;gap:8px;margin-top:10px}.pp input{flex:1}.pp select{flex:1.2}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* result */
+.res{background:linear-gradient(160deg,var(--acc2),var(--acc));color:var(--on-acc);border-radius:24px;padding:20px;margin-bottom:12px}
+.rl{font-size:15px;font-weight:600;opacity:.85}
+.rbig{font-size:46px;font-weight:800;line-height:1.1;margin:2px 0 4px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.rsub{font-size:16px;opacity:.92}
+.rlist{margin-top:10px;font-size:16px}.rlist div{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid rgba(255,255,255,.18)}
+[data-theme=dark] .rlist div{border-color:rgba(0,0,0,.15)}
+.rnote{font-size:14px;opacity:.85;margin-top:10px}
+.rbtns{display:flex;gap:10px;margin-top:16px}
+.btn{flex:1;min-height:52px;border-radius:14px;border:0;font-size:17px;font-weight:700;cursor:pointer}
+.btn.w{background:var(--on-acc);color:var(--acc-ink)}
+.btn.g{background:rgba(255,255,255,.16);color:var(--on-acc)}
+[data-theme=dark] .btn.g{background:rgba(0,0,0,.15)}
+details.card{padding:0}
+details summary{list-style:none;padding:16px;font-size:17px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-right:6px;transition:transform .2s}
+details[open] summary::after{transform:rotate(-135deg)}
+details .in{padding:0 16px 16px}
+.bd{width:100%;border-collapse:collapse}
+.bd td{padding:10px 0;border-top:1px solid var(--line);font-size:16px}
+.bd td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.bd .off td{color:var(--soft);text-decoration:line-through}
+.bd .tot td{font-weight:800;border-top:2px solid var(--line2)}
+.bd input{width:22px;height:22px;vertical-align:-5px;margin-right:8px;accent-color:var(--acc)}
+.f{margin-top:12px}
+.thx{text-align:center;font-size:14px;color:var(--muted);margin:22px 8px 8px;line-height:1.5}
+.kaspi{display:inline-block;margin-top:6px;border:1px solid var(--line2);background:var(--card);border-radius:20px;padding:6px 14px;font-size:14px;font-weight:600;color:var(--acc-ink);cursor:pointer}
+footer{text-align:center;font-size:13px;color:var(--soft);margin:10px 0 20px;line-height:1.5}footer a{color:var(--muted)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--barbg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:30;transition:transform .25s;cursor:pointer}
+.bar.hide{transform:translateY(110%)}
+.bar .in{max-width:560px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bar b{font-size:24px;color:var(--acc-ink);font-variant-numeric:tabular-nums}.bar span{font-size:14px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40}
+.toast.show{opacity:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">LOGO</div>
+  <div class="title"><b>JOLAQY</b><span data-t="tag"></span></div>
+  <button class="ic" id="theme" aria-label="theme">◐</button>
+  <button class="ic" id="lang"></button>
+</header>
+
+<div class="seg" id="modes"><button data-m="ride" data-t="mRide"></button><button data-m="deliv" data-t="mDeliv"></button></div>
+
+<section class="card">
+  <div class="rt">
+    <div class="rf"><div class="place" data-p="0"></div><div id="stops" style="display:contents"></div><div class="place" data-p="1"></div></div>
+    <button class="ic" id="swap" aria-label="swap" style="font-size:20px">⇅</button>
+  </div>
+  <div class="rmeta"><button class="link" id="addStop" data-t="addStop"></button><label class="km"><input type="number" id="km" inputmode="decimal">км</label></div>
+  <div class="hint" id="kmHint"></div>
+</section>
+
+<section class="card">
+  <label class="lbl" data-t="car"></label>
+  <div class="place" id="carBox"></div><input type="hidden" id="car">
+  <div data-mode="ride">
+    <div class="prow"><div><div class="lbl" data-t="people"></div><div class="hint" id="pOf"></div></div>
+      <div class="stepper"><button id="pMinus">−</button><output id="pCount"></output><button id="pPlus">+</button></div></div>
+    <div id="people"></div>
+    <label class="sw"><span><span data-t="friends"></span><small data-t="friendsH"></small></span><input type="checkbox" id="friends"></label>
+  </div>
+  <div data-mode="deliv" hidden>
+    <div class="lbl" data-t="weight" style="margin-top:16px"></div>
+    <div class="chips" id="chips"></div>
+    <div class="prow"><div class="lbl" data-t="items"></div>
+      <div class="stepper"><button id="iMinus">−</button><output id="iCount"></output><button id="iPlus">+</button></div></div>
+    <label class="sw"><span><span data-t="special"></span><small data-t="specialH"></small></span><input type="checkbox" id="special"></label>
+    <div id="specialBox" hidden>
+      <div class="grid f"><div><label class="lbl" data-t="base"></label><input type="number" id="base" inputmode="decimal" value="1500"></div>
+      <div><label class="lbl" data-t="wait"></label><input type="number" id="wait" inputmode="numeric" value="0"></div></div>
+      <label class="sw"><span data-t="loader"></span><input type="checkbox" id="loader"></label>
+      <label class="sw"><span data-t="emptyBackD"></span><input type="checkbox" id="emptyBackD" checked></label>
+    </div>
+  </div>
+</section>
+
+<section class="res" id="res">
+  <div class="rl" id="rLbl"></div>
+  <div class="rbig" id="rBig">—</div>
+  <div class="rsub" id="rSub"></div>
+  <div class="rlist" id="rList"></div>
+  <div class="rnote" id="rNote"></div>
+  <div class="rbtns"><button class="btn w" id="bShare" data-t="send"></button><button class="btn g" id="bCopy" data-t="copy"></button></div>
+</section>
+
+<details class="card"><summary data-t="how"></summary><div class="in"><table class="bd" id="bd"></table><div class="hint" data-t="howH"></div></div></details>
+
+<details class="card"><summary data-t="settings"></summary><div class="in">
+  <div class="grid"><div><label class="lbl" data-t="cons"></label><input type="number" id="cons" inputmode="decimal" step="0.1"></div>
+  <div><label class="lbl" data-t="fuel"></label><select id="fuel"></select></div></div>
+  <div class="grid f"><div><label class="lbl" data-t="price"></label><input type="number" id="price" inputmode="decimal"></div>
+  <div><label class="lbl" data-t="wear"></label><input type="number" id="wear" inputmode="decimal"></div></div>
+  <div class="hint" data-t="priceHint"></div>
+  <div class="grid f"><div><label class="lbl" data-t="profit"></label><input type="number" id="profit" inputmode="decimal"></div>
+  <div><label class="lbl" data-t="tolls"></label><input type="number" id="tolls" inputmode="decimal" value="0"></div></div>
+  <div data-mode="ride">
+    <label class="sw"><span data-t="roundTogether"></span><input type="checkbox" id="roundT"></label>
+    <label class="sw"><span data-t="emptyBack"></span><input type="checkbox" id="emptyBack"></label>
+  </div>
+  <label class="sw"><span data-t="winter"></span><input type="checkbox" id="winter"></label>
+  <label class="sw"><span data-t="roundUp"></span><input type="checkbox" id="roundUp" checked></label>
+  <div class="f"><label class="lbl" data-t="kaspi"></label><input type="tel" id="kaspi" inputmode="tel" placeholder="+7 7XX XXX XX XX"></div>
+</div></details>
+
+<p class="thx"><span data-t="thx"></span><br><button class="kaspi" id="kaspiBtn">Kaspi · +7 708 949 81 93</button></p>
+<footer><span data-t="disc"></span><br><a href="https://github.com/nura1ievkrn/jolaky">GitHub</a> · Kayrali Nuraliyev</footer>
+</div>
+
+<div class="bar" id="bar"><div class="in"><b id="barBig">—</b><span id="barSm"></span></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const norm=x=>(x||"").toLowerCase().replace(/[әғқңөұүһіё]/g,c=>({"ә":"а","ғ":"г","қ":"к","ң":"н","ө":"о","ұ":"у","ү":"у","һ":"х","і":"и","ё":"е"}[c]));
+const CITIES=[["Астана",51.169,71.449,"rep","","Нур-Султан Акмола"],["Алматы",43.238,76.946,"rep","",""],["Шымкент",42.341,69.590,"rep","",""],
+["Семей",50.411,80.227,"obl","Абай обл.","Семипалатинск"],["Аягөз",47.965,80.439,"city","Абай обл.","Аягуз"],["Курчатов",50.756,78.541,"city","Абай обл.",""],["Шар",49.586,81.048,"city","Абай обл.","Чарск"],
+["Көкшетау",53.283,69.383,"obl","Ақмола обл.","Кокчетав"],["Ақкөл",51.995,70.942,"city","Ақмола обл.",""],["Атбасар",51.809,68.358,"city","Ақмола обл.",""],["Державинск",51.100,66.312,"city","Ақмола обл.",""],["Ерейментау",51.623,73.104,"city","Ақмола обл.",""],["Есіл",51.956,66.404,"city","Ақмола обл.","Есиль"],["Макинск",52.633,70.417,"city","Ақмола обл.",""],["Степногорск",52.350,71.883,"city","Ақмола обл.",""],["Степняк",52.833,70.783,"city","Ақмола обл.",""],["Щучинск",52.937,70.189,"city","Ақмола обл.","Бурабай"],["Қосшы",51.050,71.380,"city","Ақмола обл.","Косшы"],
+["Ақтөбе",50.283,57.167,"obl","Ақтөбе обл.",""],["Алға",49.903,57.335,"city","Ақтөбе обл.",""],["Жем",48.783,58.083,"city","Ақтөбе обл.","Эмба"],["Қандыағаш",49.471,57.417,"city","Ақтөбе обл.","Кандыагаш"],["Темір",49.141,57.124,"city","Ақтөбе обл.",""],["Хромтау",50.250,58.433,"city","Ақтөбе обл.",""],["Шалқар",47.833,59.617,"city","Ақтөбе обл.","Челкар"],
+["Қонаев",43.867,77.067,"obl","Алматы обл.","Капшагай Конаев"],["Есік",43.355,77.455,"city","Алматы обл.","Иссык"],["Қаскелең",43.200,76.620,"city","Алматы обл.","Каскелен"],["Талғар",43.303,77.240,"city","Алматы обл.",""],
+["Талдықорған",45.017,78.383,"obl","Жетісу обл.","Талдыкорган"],["Жаркент",44.163,79.999,"city","Жетісу обл.",""],["Сарқанд",45.410,79.917,"city","Жетісу обл.","Саркан"],["Текелі",44.830,78.824,"city","Жетісу обл.","Текели"],["Үшарал",46.169,80.939,"city","Жетісу обл.","Ушарал"],["Үштөбе",45.251,77.980,"city","Жетісу обл.","Уштобе"],
+["Атырау",47.094,51.924,"obl","Атырау обл.","Гурьев"],["Құлсары",46.953,54.019,"city","Атырау обл.","Кульсары"],
+["Өскемен",49.948,82.628,"obl","ШҚО","Усть-Каменогорск"],["Алтай",49.718,84.278,"city","ШҚО","Зыряновск"],["Зайсан",47.467,84.867,"city","ШҚО",""],["Риддер",50.345,83.512,"city","ШҚО","Лениногорск"],["Серебрянск",49.689,83.290,"city","ШҚО",""],["Шемонаиха",50.628,81.906,"city","ШҚО",""],
+["Тараз",42.900,71.367,"obl","Жамбыл обл.","Джамбул"],["Жаңатас",43.567,69.750,"city","Жамбыл обл.","Жанатас"],["Қаратау",43.177,70.461,"city","Жамбыл обл.","Каратау"],["Шу",43.598,73.761,"city","Жамбыл обл.","Чу"],
+["Жезқазған",47.783,67.767,"obl","Ұлытау обл.","Жезказган"],["Қаражал",48.003,70.789,"city","Ұлытау обл.","Каражал"],["Сәтбаев",47.900,67.533,"city","Ұлытау обл.","Сатпаев"],
+["Орал",51.233,51.367,"obl","БҚО","Уральск"],["Ақсай",51.171,53.003,"city","БҚО","Аксай"],
+["Қарағанды",49.806,73.085,"obl","Қарағанды обл.","Караганда"],["Абай",49.631,72.859,"city","Қарағанды обл.",""],["Балқаш",46.848,74.995,"city","Қарағанды обл.","Балхаш"],["Приозерск",46.033,73.700,"city","Қарағанды обл.",""],["Саран",49.790,72.840,"city","Қарағанды обл.",""],["Теміртау",50.054,72.964,"city","Қарағанды обл.","Темиртау"],["Шахтинск",49.710,72.587,"city","Қарағанды обл.",""],
+["Қостанай",53.214,63.625,"obl","Қостанай обл.","Кустанай"],["Арқалық",50.248,66.911,"city","Қостанай обл.","Аркалык"],["Лисаков",52.537,62.493,"city","Қостанай обл.","Лисаковск"],["Рудный",52.967,63.117,"city","Қостанай обл.",""],["Тобыл",53.170,63.510,"city","Қостанай обл.","Тобол Затобольск"],
+["Қызылорда",44.853,65.509,"obl","Қызылорда обл.","Кзыл-Орда"],["Арал",46.800,61.667,"city","Қызылорда обл.","Аральск"],["Қазалы",45.763,62.101,"city","Қызылорда обл.","Казалинск"],["Байқоңыр",45.617,63.317,"city","Қызылорда обл.","Байконур"],
+["Ақтау",43.650,51.160,"obl","Маңғыстау обл.","Шевченко"],["Жаңаөзен",43.341,52.861,"city","Маңғыстау обл.","Новый Узень"],["Форт-Шевченко",44.509,50.263,"city","Маңғыстау обл.",""],
+["Павлодар",52.287,76.967,"obl","Павлодар обл.",""],["Ақсу",52.041,76.927,"city","Павлодар обл.","Аксу Ермак"],["Екібастұз",51.723,75.322,"city","Павлодар обл.","Экибастуз"],
+["Петропавл",54.865,69.135,"obl","СҚО","Петропавловск"],["Булаев",54.905,70.443,"city","СҚО","Булаево"],["Мамлют",54.937,68.539,"city","СҚО","Мамлютка"],["Сергеев",53.880,67.416,"city","СҚО","Сергеевка"],["Тайынша",53.848,69.764,"city","СҚО","Тайынша"],
+["Түркістан",43.297,68.252,"obl","Түркістан обл.","Туркестан"],["Арыс",42.430,68.810,"city","Түркістан обл.",""],["Жетісай",40.775,68.327,"city","Түркістан обл.","Жетысай"],["Кентау",43.517,68.517,"city","Түркістан обл.",""],["Ленгер",42.183,69.883,"city","Түркістан обл.",""],["Сарыағаш",41.460,69.170,"city","Түркістан обл.","Сарыагаш"],["Шардара",41.258,67.969,"city","Түркістан обл.",""]].map(c=>({name:c[0],lat:c[1],lon:c[2],kind:c[3],area:c[4],key:norm(c[0]+" "+c[5])}));
+const CARS=[
+ ["Toyota Camry",4,9,"ai92",14,"камри"],["Hyundai Accent",4,7,"ai92",11,"акцент"],["Kia Rio",4,7,"ai92",11,"рио"],["Chevrolet Cobalt",4,7.5,"ai92",10,"кобальт шевроле"],
+ ["Chevrolet Nexia / Gentra",4,7.5,"ai92",10,"нексия жентра"],["Chevrolet Onix",4,6.5,"ai92",10,"оникс"],["Chevrolet Tracker",4,7,"ai92",11,"трекер"],["Chevrolet Malibu",4,8.5,"ai92",13,"малибу"],
+ ["Lada Granta / Vesta",4,7.5,"ai92",10,"лада гранта веста"],["Lada Largus",6,9,"ai92",11,"ларгус лада"],["Lada Niva",4,10,"ai92",11,"нива лада"],
+ ["Hyundai Elantra",4,7.5,"ai92",12,"элантра"],["Hyundai Sonata / Kia K5",4,8.5,"ai92",13,"соната к5"],["Hyundai Creta",4,7.5,"ai92",11,"крета"],
+ ["Hyundai Tucson / Kia Sportage",4,9,"ai92",14,"туссан спортейдж"],["Hyundai Santa Fe / Kia Sorento",6,9.5,"ai92",15,"санта фе соренто"],["Hyundai Palisade",7,11,"ai92",17,"палисад"],
+ ["Kia Carnival",7,11,"ai92",16,"карнивал"],["Toyota Corolla",4,7,"ai92",11,"королла"],["Toyota RAV4",4,8.5,"ai92",14,"рав4"],["Toyota Highlander",6,11,"ai92",16,"хайлендер"],
+ ["Toyota Land Cruiser Prado",4,11.5,"ai95",18,"прадо крузак"],["Toyota Land Cruiser 200 / 300",6,14,"ai95",22,"ленд крузер крузак"],["Lexus RX",4,11,"ai95",18,"лексус"],["Lexus LX",6,15,"ai95",24,"лексус"],
+ ["Toyota Alphard",6,11,"ai95",18,"альфард"],["Toyota Estima",6,10,"ai92",15,"эстима"],["Toyota Sienna",7,10,"ai92",15,"сиенна"],["Honda Odyssey",6,10,"ai92",15,"одиссей"],["Honda CR-V",4,9,"ai92",14,"црв"],
+ ["Mitsubishi Pajero",4,12,"ai92",17,"паджеро"],["Mitsubishi Outlander",4,9,"ai92",14,"аутлендер"],["Nissan X-Trail",4,9,"ai92",14,"икстрейл ниссан"],["Subaru Forester",4,9.5,"ai92",14,"форестер субару"],
+ ["Volkswagen Polo",4,7,"ai92",11,"поло фольксваген"],["Skoda Octavia",4,7,"ai92",12,"октавия шкода"],["Mercedes E-класс",4,9,"ai95",18,"мерс мерседес"],["BMW 5",4,9.5,"ai95",18,"бмв"],
+ ["Daewoo Matiz / Chevrolet Spark",3,6,"ai92",8,"матиз спарк"],["Haval Jolion",4,8,"ai92",12,"хавал джолион"],["Chery Tiggo 7",4,8.5,"ai92",12,"чери тигго"],["Geely Monjaro",4,9,"ai95",15,"джили монжаро"],["Changan CS55",4,8.5,"ai92",12,"чанган"],
+ ["Hyundai Starex / Staria",8,11,"dt",16,"старекс стария"],["Toyota Hiace",12,11,"dt",17,"хайс"],["Ford Transit",14,11,"dt",18,"форд транзит"],["Mercedes Sprinter",14,12,"dt",20,"спринтер мерседес"],
+ ["ГАЗель",12,14,"ai92",18,"газель gazelle"],["УАЗ «Буханка»",8,16,"ai92",15,"уаз буханка"],["Hyundai Porter / Kia Bongo",2,10,"dt",13,"портер бонго жук"],["custom",4,8,"ai92",12,"другая басқа"]];
+
+const FUELS={ai92:255,ai95:316,dt:357,gas:0};
+const T={
+kk:{tag:"Жол ақысын әділ есептеу",mRide:"Жолаушы",mDeliv:"Сәлемдеме",addStop:"＋ Аялдама",search:"Қала немесе ауыл",
+ kmAuto:h=>`Жол бойынша · шамамен ${h}`,kmApprox:"Шамамен есептелді, қажет болса түзетіңіз",kmWait:"Қашықтық есептелуде…",
+ car:"Көлік",carSearch:"Көлік атын жазыңыз, мысалы Camry",custom:"Басқа көлік",seats:n=>`${n} орын`,
+ people:"Жолаушылар",name:"Жолаушы",getOff:"Түседі:",friends:"Достармен бірге",friendsH:"Пайдасыз, жүргізуші де бірдей төлейді",
+ weight:"Салмағы",items:"Заттар саны",special:"Арнайы апару",specialH:"Тек осы жүк үшін бөлек барады",
+ base:"Шақыру ақысы, ₸",wait:"Күту, минут",loader:"Тиеуге көмек (+3 000 ₸)",emptyBackD:"Кері бос қайтады",
+ perPerson:"Бір адамға",totalAll:"Барлығы",forParcel:"Сәлемдеме бағасы",forTrip:"Арнайы апару бағасы",
+ driverGets:p=>`Жүргізушіге таза пайда: ${p}`,extra:p=>`Жүргізуші бәрібір барады, бұл оған қосымша табыс`,
+ seatNote:(p,m)=>`Толық көлікпен 1 орын: ${p}. Шығын ${m} жолаушымен жабылады.`,parcelNote:"Баға жүргізушінің жол шығынындағы сәлемдеменің үлесіне қарай есептеледі.",
+ send:"Жіберу",copy:"Көшіру",copied:"Көшірілді",how:"Есеп қалай шықты?",howH:"Белгіні алып тастасаңыз, сол шығын есептен шығады.",
+ settings:"Баптаулар",cons:"Шығын, л/100 км",fuel:"Жанармай",ai92:"АИ-92",ai95:"АИ-95",dt:"Дизель",gas:"Газ",price:"1 литр, ₸",wear:"Тозу, ₸/км",
+ priceHint:"Бензин: 2026 ж. қарашадағы орташа баға. Тозу: шина, май, жөндеу.",profit:"Пайда, %",tolls:"Ақылы жол, ₸",
+ roundTogether:"Барып-қайту, сол адамдармен",emptyBack:"Жүргізуші кері бос қайтады",winter:"Қыс (+10% бензин)",roundUp:"100 ₸-ге дөңгелектеу",kaspi:"Kaspi нөміріңіз (хабарламаға қосылады)",
+ fuelL:"Бензин",wearL:"Көлік тозуы",profitL:"Жүргізушінің пайдасы",tollsL:"Ақылы жол",waitL:"Күту",loaderL:"Тиеуге көмек",baseL:"Шақыру ақысы",returnL:"Кері жол (бос)",shareL:p=>`Жол шығынының үлесі (1 орынның ${p}%)`,total:"Барлығы",
+ msgHead:"Жол ақысы",parcelHead:"Сәлемдеме",driverPays:"Жүргізуші",noFound:"Табылмады. Басқаша жазып көріңіз.",searching:"Ізделуде…",
+ thx:"JOLAQY — жарнамасыз, тегін студенттік жоба. Пайдасы тисе, авторға рахмет айтуға болады:",
+ disc:"Есеп шамамен. Деректеріңіз ешқайда жіберілмейді."},
+ru:{tag:"Честный расчёт за дорогу",mRide:"Пассажиры",mDeliv:"Посылка",addStop:"＋ Остановка",search:"Город или село",
+ kmAuto:h=>`По дорогам · около ${h}`,kmApprox:"Посчитано примерно, при необходимости поправьте",kmWait:"Считаем расстояние…",
+ car:"Машина",carSearch:"Введите марку, например Camry",custom:"Другая машина",seats:n=>`${n} мест`,
+ people:"Пассажиры",name:"Пассажир",getOff:"Выходит:",friends:"С друзьями",friendsH:"Без заработка, водитель платит наравне",
+ weight:"Вес",items:"Количество вещей",special:"Отдельная поездка",specialH:"Водитель едет только ради этого груза",
+ base:"Подача, ₸",wait:"Ожидание, минут",loader:"Помощь с погрузкой (+3 000 ₸)",emptyBackD:"Обратно пустым",
+ perPerson:"С человека",totalAll:"Итого",forParcel:"Цена посылки",forTrip:"Цена отдельной поездки",
+ driverGets:p=>`Водителю чистыми: ${p}`,extra:p=>`Водитель всё равно едет, это ему дополнительный доход`,
+ seatNote:(p,m)=>`1 место при полной машине: ${p}. Расходы окупаются с ${m} пассаж.`,parcelNote:"Цена считается по доле посылки в дорожных расходах водителя.",
+ send:"Отправить",copy:"Копировать",copied:"Скопировано",how:"Как посчитано?",howH:"Снимите галочку, чтобы убрать статью из расчёта.",
+ settings:"Настройки",cons:"Расход, л/100 км",fuel:"Топливо",ai92:"АИ-92",ai95:"АИ-95",dt:"Дизель",gas:"Газ",price:"1 литр, ₸",wear:"Износ, ₸/км",
+ priceHint:"Бензин: средняя цена, ноябрь 2026. Износ: шины, масло, ремонт.",profit:"Заработок, %",tolls:"Платная дорога, ₸",
+ roundTogether:"Туда и обратно теми же людьми",emptyBack:"Водитель возвращается пустым",winter:"Зима (+10% бензина)",roundUp:"Округлять до 100 ₸",kaspi:"Ваш Kaspi (добавится в сообщение)",
+ fuelL:"Бензин",wearL:"Износ машины",profitL:"Заработок водителя",tollsL:"Платная дорога",waitL:"Ожидание",loaderL:"Погрузка",baseL:"Подача",returnL:"Обратный путь (пустой)",shareL:p=>`Доля дорожных расходов (${p}% места)`,total:"Итого",
+ msgHead:"Стоимость поездки",parcelHead:"Посылка",driverPays:"Водитель",noFound:"Не найдено. Попробуйте иначе.",searching:"Ищем…",
+ thx:"JOLAQY — бесплатный студенческий проект без рекламы. Если пригодился, можно сказать автору спасибо:",
+ disc:"Расчёт примерный. Ваши данные никуда не отправляются."}};
+
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")+" ₸";
+let S={lang:"kk",mode:"ride",pts:[CITIES[0],CITIES.find(c=>c.name==="Қарағанды")],stops:[],count:4,items:1,people:[],off:{},disabled:{}};
+try{const s=JSON.parse(localStorage.getItem("jolaqy3")||"null");if(s)S=Object.assign(S,s);}catch{}
+let legs=null,legsKey="";
+const t=k=>T[S.lang][k];
+const route=()=>[S.pts[0],...S.stops,S.pts[1]].filter(Boolean);
+const ST={rep:{kk:"респ. маңызы бар қала",ru:"город респ. значения"},obl:{kk:"облыс орталығы",ru:"обл. центр"},city:{kk:"қала",ru:"город"},town:{kk:"кент",ru:"посёлок"},village:{kk:"ауыл",ru:"село"},hamlet:{kk:"ауыл",ru:"аул"},suburb:{kk:"аудан",ru:"район"},locality:{kk:"елді мекен",ru:"нас. пункт"}};
+
+function combo(el,o){
+  el.innerHTML=`<input type="text" autocomplete="off" placeholder="${o.ph}"><div class="sug" hidden></div>`;
+  const inp=el.querySelector("input"),sug=el.querySelector(".sug");
+  const cur=()=>o.get()?o.title(o.get()):"";inp.value=cur();
+  let timer,ctl,list=[];
+  const show=(l,wait)=>{list=l;sug.innerHTML=l.length?l.map((p,i)=>`<button type="button" data-i="${i}">${o.row(p)}</button>`).join(""):`<div class="empty">${t(wait?"searching":"noFound")}</div>`;sug.hidden=false;};
+  const pick=p=>{o.set(p);inp.value=o.title(p);sug.hidden=true;inp.blur();};
+  inp.addEventListener("focus",()=>{inp.select();show(o.local(""));});
+  inp.addEventListener("input",()=>{
+    const raw=inp.value.trim(),q=norm(raw),loc=o.local(q);clearTimeout(timer);
+    const rem=o.remote&&q.length>=2;show(loc,rem);
+    if(rem)timer=setTimeout(async()=>{try{ctl&&ctl.abort();ctl=new AbortController();
+      const r=await o.remote(raw,ctl.signal);const seen=new Set(loc.map(x=>norm(x.name)));
+      if(norm(inp.value.trim())===q)show([...loc,...r.filter(x=>!seen.has(norm(x.name)))].slice(0,20));}catch{}},350);
+  });
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&list[0]){e.preventDefault();pick(list[0]);}});
+  sug.addEventListener("mousedown",e=>e.preventDefault());
+  sug.addEventListener("click",e=>{const b=e.target.closest("button");if(b)pick(list[+b.dataset.i]);});
+  inp.addEventListener("blur",()=>setTimeout(()=>{sug.hidden=true;inp.value=cur();},150));
+}
+function placeBox(el,get,set){combo(el,{ph:t("search"),get,title:p=>p.name,set:p=>{set(p);changedRoute();},
+  row:p=>`${p.name}<span class="tag">${(ST[p.kind]||ST.locality)[S.lang]}</span>${p.area?`<small>${p.area}</small>`:""}`,
+  local:q=>CITIES.filter(c=>!q||c.key.includes(q)).sort((a,b)=>q?(b.key.startsWith(q)-a.key.startsWith(q)):0).slice(0,q?12:200),
+  remote:async(q,signal)=>{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=kz&limit=10&addressdetails=1&accept-language=${S.lang}&q=${encodeURIComponent(q)}`,{signal});
+    return (await r.json()).filter(x=>x.class==="place"||x.class==="boundary").map(x=>{const a=x.address||{};return{name:x.name||x.display_name.split(",")[0],lat:+x.lat,lon:+x.lon,kind:["city","town","village","hamlet","suburb"].includes(x.addresstype)?x.addresstype:"locality",area:[a.county,a.state].filter(Boolean).join(", ")};});}});}
+const carName=c=>c[0]==="custom"?t("custom"):c[0];
+function carBox(){combo($("carBox"),{ph:t("carSearch"),get:()=>CARS[$("car").value],title:carName,
+  set:c=>{$("car").value=CARS.indexOf(c);applyCar(true);renderPeople();calc();},
+  row:c=>`${carName(c)}<span class="tag">${t("seats")(c[1])}</span><small>${c[2]} л/100 км · ${t(c[3])}</small>`,
+  local:q=>CARS.filter(c=>!q||norm(c[0]+" "+c[5]).includes(q))});}
+function applyTheme(){const d=S.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=d;document.querySelector('meta[name=theme-color]').content=d==="dark"?"#0f1110":"#f1f2ee";}
+
+const hav=(a,b)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lon-a.lon);const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));};
+let rid=0;
+async function changedRoute(){
+  renderStops();renderPeople();
+  const pts=route();if(pts.length<2){calc();return;}
+  const key=pts.map(p=>p.lat.toFixed(3)+","+p.lon.toFixed(3)).join(";");
+  if(key===legsKey){calc();return;}
+  const id=++rid;$("kmHint").textContent=t("kmWait");
+  let L=pts.slice(1).map((p,i)=>hav(pts[i],p)*1.25),auto=false,dur=0;
+  try{const c=new AbortController();setTimeout(()=>c.abort(),7000);
+    const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${pts.map(p=>p.lon+","+p.lat).join(";")}?overview=false`,{signal:c.signal});
+    const j=await r.json();if(j.code==="Ok"){L=j.routes[0].legs.map(l=>l.distance/1000);dur=j.routes[0].duration;auto=true;}}catch{}
+  if(id!==rid)return;
+  legs=L;legsKey=key;$("km").value=Math.round(L.reduce((a,b)=>a+b,0));
+  const h=Math.floor(dur/3600),m=Math.round(dur%3600/60);
+  $("kmHint").textContent=auto?t("kmAuto")(S.lang==="kk"?`${h} сағ ${m} мин`:`${h} ч ${m} мин`):t("kmApprox");
+  calc();
+}
+
+function applyCar(setCount){const c=CARS[$("car").value];$("cons").value=c[2];$("fuel").value=c[3];$("price").value=FUELS[c[3]]||"";$("wear").value=c[4];if(setCount)S.count=c[1];}
+function renderStops(){
+  const box=$("stops");box.innerHTML="";
+  S.stops.forEach((p,i)=>{const d=document.createElement("div");d.className="stop";d.innerHTML=`<div class="place"></div><button class="x" aria-label="✕">✕</button>`;box.appendChild(d);
+    placeBox(d.querySelector(".place"),()=>S.stops[i],v=>S.stops[i]=v);
+    d.querySelector(".x").onclick=()=>{S.stops.splice(i,1);S.off={};changedRoute();};});
+  $("addStop").style.visibility=S.mode==="ride"&&S.stops.length<5?"visible":"hidden";
+}
+function renderPeople(){
+  const pts=route(),n=S.count;$("pCount").textContent=n;$("iCount").textContent=S.items;
+  $("pOf").textContent=t("seats")(CARS[$("car").value]?.[1]||4);
+  while(S.people.length<n)S.people.push("");
+  if(pts.length<=2){$("people").innerHTML="";return;}
+  const last=pts.length-1;
+  const opts=i=>pts.slice(1).map((p,j)=>`<option value="${j+1}" ${(S.off[i]||last)===j+1?"selected":""}>${t("getOff")} ${p.name}</option>`).join("");
+  $("people").innerHTML=Array.from({length:n},(_,i)=>`<div class="pp"><input type="text" data-i="${i}" placeholder="${t("name")} ${i+1}" value="${(S.people[i]||"").replace(/"/g,"&quot;")}"><select data-o="${i}">${opts(i)}</select></div>`).join("");
+}
+const KG=[1,3,5,10,20,30,50];
+function renderChips(){$("chips").innerHTML=KG.map(k=>`<button data-k="${k}" class="${+S.kg===k?"on":""}">${k} кг</button>`).join("");}
+function renderAll(){
+  document.documentElement.lang=S.lang;
+  document.querySelectorAll("[data-t]").forEach(e=>{const v=t(e.dataset.t);if(typeof v==="string")e.textContent=v;});
+  $("lang").textContent=S.lang==="kk"?"РУС":"ҚАЗ";
+  document.querySelectorAll("#modes button").forEach(b=>b.classList.toggle("on",b.dataset.m===S.mode));
+  document.querySelectorAll("[data-mode]").forEach(c=>c.hidden=c.dataset.mode!==S.mode);
+  const fuel=$("fuel").value;$("fuel").innerHTML=Object.keys(FUELS).map(k=>`<option value="${k}">${t(k)}</option>`).join("");if(fuel)$("fuel").value=fuel;
+  placeBox(document.querySelector('[data-p="0"]'),()=>S.pts[0],v=>S.pts[0]=v);
+  placeBox(document.querySelector('[data-p="1"]'),()=>S.pts[1],v=>S.pts[1]=v);
+  carBox();renderChips();renderStops();renderPeople();calc();
+}
+
+const num=id=>Math.max(0,parseFloat($(id).value)||0);
+function calc(){
+  const km=num("km"),fuelKm=num("cons")*($("winter").checked?1.1:1)/100*num("price"),wear=num("wear"),costKm=fuelKm+wear,tolls=num("tolls");
+  const R=v=>$("roundUp").checked?Math.ceil(v/100)*100:Math.round(v);
+  const pts=route(),rows=[],seats=CARS[$("car").value]?.[1]||4;let total=0,lbl,big,sub,list="",note="",msg;
+  const add=(key,label,val)=>{const off=!!S.disabled[key];rows.push({key,label,val,off});if(!off)total+=val;return off?0:val;};
+  const where=pts.map(p=>p.name).join(" → ");
+  if(S.mode==="ride"){
+    const friends=$("friends").checked,both=$("roundT").checked,k=both?2:1;
+    add("fuel",t("fuelL"),km*fuelKm*k);add("wear",t("wearL"),km*wear*k);
+    if($("emptyBack").checked&&!both)add("back",t("returnL"),km*costKm);
+    if(tolls)add("tolls",t("tollsL"),tolls*k);
+    const costs=total,pr=friends?0:num("profit");if(pr)add("profit",t("profitL"),costs*pr/100);
+    const legsN=Math.max(1,pts.length-1);
+    let L=legs&&legs.length===legsN?legs.slice():Array(legsN).fill(1);const sL=L.reduce((a,b)=>a+b,0)||1;L=L.map(x=>x/sL);
+    const riders=Array.from({length:S.count},(_,i)=>({name:(S.people[i]||"").trim()||`${t("name")} ${i+1}`,off:Math.min(S.off[i]||legsN,legsN),share:0}));
+    if(friends)riders.push({name:t("driverPays"),off:legsN,share:0,drv:true});
+    L.forEach((f,j)=>{const on=riders.filter(r=>r.off>j);on.forEach(r=>r.share+=total*f/on.length);});
+    riders.forEach(r=>r.v=R(r.share));
+    const pay=riders.filter(r=>!r.drv),sum=pay.reduce((a,r)=>a+r.v,0),same=riders.every(r=>r.v===riders[0].v);
+    lbl=same?t("perPerson"):t("totalAll");big=fmt(same?riders[0].v:sum);
+    sub=friends?`${t("totalAll")}: ${fmt(sum)}`:t("driverGets")(fmt(sum-costs));
+    if(!same)list=pay.map(r=>`<div><span>${r.name}</span><b>${fmt(r.v)}</b></div>`).join("");
+    if(!friends){const ps=R(total/seats);note=t("seatNote")(fmt(ps),Math.max(1,Math.ceil(costs/Math.max(ps,1))));}
+    msg=`${t("msgHead")}: ${where}${both?" ⇄":""} (${Math.round(km*k)} км)\n`+(same?`${t("perPerson")}: ${fmt(riders[0].v)}`:pay.map(r=>`${r.name}: ${fmt(r.v)}`).join("\n"));
+  }else{
+    const kg=num("kg"),n=S.items,special=$("special").checked;
+    if(!special){
+      const f=Math.min(3,0.3*n+(kg<=5?0.2:0.2+(kg-5)*0.02));
+      add("share",t("shareL")(Math.round(f*100)),km*costKm/(seats+1)*f);
+      const pr=num("profit");if(pr)add("profit",t("profitL"),total*pr/100);
+      const price=Math.max(500,R(total));
+      lbl=t("forParcel");big=fmt(price);sub=t("extra")();note=t("parcelNote");
+    }else{
+      const back=$("emptyBackD").checked?2:1;
+      add("fuel",t("fuelL"),km*fuelKm*back);add("wear",t("wearL"),km*wear*back);
+      if(tolls)add("tolls",t("tollsL"),tolls*back);
+      const drive=total;add("base",t("baseL"),num("base"));
+      const w=num("wait");if(w)add("wait",`${t("waitL")} (${w} мин)`,w*30);
+      if($("loader").checked)add("loader",t("loaderL"),3000);
+      const pr=num("profit");if(pr)add("profit",t("profitL"),total*pr/100);
+      lbl=t("forTrip");big=fmt(R(total));sub=t("driverGets")(fmt(R(total)-drive));
+    }
+    msg=`${t("parcelHead")}: ${where} (${n} × ${kg} кг)\n${lbl}: ${big}`;
+  }
+  const kaspi=$("kaspi").value.trim();if(kaspi)msg+=`\nKaspi: ${kaspi}`;
+  $("bd").innerHTML=rows.map(r=>`<tr class="${r.off?"off":""}"><td><label><input type="checkbox" data-k="${r.key}" ${r.off?"":"checked"}>${r.label}</label></td><td>${fmt(r.val)}</td></tr>`).join("")+`<tr class="tot"><td>${t("total")}</td><td>${fmt(R(total))}</td></tr>`;
+  $("rLbl").textContent=lbl;$("rBig").textContent=km?big:"—";$("rSub").textContent=km?sub:t("kmWait");$("rList").innerHTML=list;$("rNote").textContent=note;
+  $("barBig").textContent=km?big:"—";$("barSm").textContent=lbl;
+  calc.msg=msg;save();
+}
+const FIELDS=["km","cons","price","wear","kg","base","wait","profit","tolls","kaspi"],SW=["friends","roundT","emptyBack","loader","emptyBackD","winter","roundUp","special"];
+function save(){FIELDS.forEach(id=>S[id]=$(id).value);SW.forEach(id=>S[id]=$(id).checked);S.car=$("car").value;S.fuel=$("fuel").value;try{localStorage.setItem("jolaqy3",JSON.stringify(S));}catch{}}
+function toast(m){const e=$("toast");e.textContent=m;e.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("show"),1800);}
+
+/* init */
+const kgIn=document.createElement("input");kgIn.type="hidden";kgIn.id="kg";document.body.appendChild(kgIn);
+$("car").value=S.car??0;
+Object.keys(FUELS).forEach(k=>$("fuel").add(new Option(k,k)));
+if(S.cons==null)applyCar(false);
+FIELDS.forEach(id=>{if(S[id]!=null&&S[id]!=="")$(id).value=S[id];});
+if(!$("kg").value)$("kg").value=5;S.kg=$("kg").value;
+if(!$("profit").value)$("profit").value=20;
+if(S.fuel)$("fuel").value=S.fuel;
+SW.forEach(id=>{if(S[id]!=null)$(id).checked=S[id];});
+$("specialBox").hidden=!$("special").checked;
+S.stops=(S.stops||[]).filter(Boolean);
+
+$("lang").onclick=()=>{S.lang=S.lang==="kk"?"ru":"kk";renderAll();};
+$("theme").onclick=()=>{S.theme=document.documentElement.dataset.theme==="dark"?"light":"dark";applyTheme();save();};
+$("modes").onclick=e=>{const m=e.target.dataset.m;if(m){S.mode=m;if(m==="deliv")S.stops=[];renderAll();changedRoute();}};
+$("swap").onclick=()=>{S.pts.reverse();S.stops.reverse();S.off={};renderAll();changedRoute();};
+$("addStop").onclick=()=>{S.stops.push(null);renderStops();const ins=$("stops").querySelectorAll("input");ins[ins.length-1]?.focus();};
+$("fuel").onchange=()=>{$("price").value=FUELS[$("fuel").value]||"";calc();};
+$("pMinus").onclick=()=>{if(S.count>1){S.count--;renderPeople();calc();}};
+$("pPlus").onclick=()=>{if(S.count<30){S.count++;renderPeople();calc();}};
+$("iMinus").onclick=()=>{if(S.items>1){S.items--;renderPeople();calc();}};
+$("iPlus").onclick=()=>{if(S.items<20){S.items++;renderPeople();calc();}};
+$("chips").onclick=e=>{const k=e.target.dataset.k;if(k){$("kg").value=k;S.kg=k;renderChips();calc();}};
+$("special").addEventListener("change",()=>{$("specialBox").hidden=!$("special").checked;});
+$("people").addEventListener("input",e=>{const i=e.target.dataset.i;if(i!=null){S.people[i]=e.target.value;calc();}});
+$("people").addEventListener("change",e=>{const i=e.target.dataset.o;if(i!=null){S.off[i]=+e.target.value;calc();}});
+$("roundT").addEventListener("change",()=>{if($("roundT").checked)$("emptyBack").checked=false;});
+$("emptyBack").addEventListener("change",()=>{if($("emptyBack").checked)$("roundT").checked=false;});
+$("bd").addEventListener("change",e=>{const k=e.target.dataset.k;if(k){S.disabled[k]=!e.target.checked;calc();}});
+document.querySelectorAll("input[type=number],input[type=tel]").forEach(i=>i.addEventListener("input",calc));
+document.querySelectorAll(".sw input").forEach(i=>i.addEventListener("change",calc));
+$("bCopy").onclick=async()=>{try{await navigator.clipboard.writeText(calc.msg);}catch{}toast(t("copied"));};
+$("bShare").onclick=async()=>{if(navigator.share){try{await navigator.share({text:calc.msg});return;}catch{}}open("https://wa.me/?text="+encodeURIComponent(calc.msg),"_blank");};
+$("kaspiBtn").onclick=async()=>{try{await navigator.clipboard.writeText("+77089498193");}catch{}toast(t("copied"));};
+$("bar").onclick=()=>$("res").scrollIntoView({behavior:"smooth",block:"center"});
+if("IntersectionObserver" in window)new IntersectionObserver(es=>es.forEach(e=>$("bar").classList.toggle("hide",e.isIntersecting))).observe($("res"));
+
+applyTheme();renderAll();changedRoute();
+</script>
+<script data-goatcounter="https://gradesplus.goatcounter.com/count" data-goatcounter-settings='{"path":"/jolaky"}' async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
