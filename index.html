@@ -327,7 +327,7 @@ input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appear
 
 <div class="thx"><span data-t="thx"></span><br><button class="kaspi" id="kaspiBtn" data-t="thank"></button>
 <div class="kbox" id="kbox" hidden><span data-t="kaspiH"></span><b id="kmask"></b><button class="btn w" id="kcopy" data-t="kcopy"></button></div></div>
-<div class="stars"><p data-t="starH"></p><a class="starbtn" id="starBtn" data-gc="github-star" href="https://github.com/nura1ievkrn/jolaky" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg><span data-t="starB"></span><b id="starN"></b></a></div>
+<div class="stars"><p data-t="starH"></p><a class="starbtn" id="starBtn" href="https://github.com/nura1ievkrn/jolaky" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg><span data-t="starB"></span><b id="starN"></b></a></div>
 <footer><span data-t="disc"></span><br><a href="https://github.com/nura1ievkrn/jolaky">GitHub</a> · Kayrali Nuraliyev</footer>
 </div>
 
@@ -767,7 +767,7 @@ const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const showInst=v=>{$("instBtn").hidden=!v||standalone();};
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEvt=e;showInst(true);});
-addEventListener("appinstalled",()=>{instEvt=null;showInst(false);toast(t("installed"));});
+addEventListener("appinstalled",()=>{instEvt=null;showInst(false);toast(t("installed"));gcWhenReady("installed-"+(/Android/.test(navigator.userAgent)?"android":"desktop"));});
 if(isIOS)showInst(true);
 $("instBtn").onclick=async()=>{
   if(instEvt){instEvt.prompt();const r=await instEvt.userChoice.catch(()=>null);if(r&&r.outcome==="accepted")showInst(false);instEvt=null;return;}
@@ -781,12 +781,9 @@ $("instBtn").onclick=async()=>{
   $("starN").textContent=n;}catch{}})();
 /* ---- GoatCounter click events ---- */
 function gcEvent(name){try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:"jolaky/"+name,title:name,event:true});}catch{}}
-document.addEventListener("click",e=>{const b=e.target.closest("button,a");if(!b)return;const d=b.dataset;
-  const name=d.gc||(d.i&&"info-"+d.i)||(d.m&&"mode-"+d.m)||(d.d&&"day-"+d.d)||(d.k&&"weight-"+d.k)||(d.r!=null&&"recent-route")||(b.closest(".qk")&&(b.closest("#qkT")?"time-quick":"date-quick"))||(b.closest(".sug")&&(b.closest("#carBox")?"car-pick":"place-pick"))||(b.closest(".cal")&&"date-calendar")||b.id;
-  const NM={bShare:"share",bCopy:"copy",shOk:"sheet-done",shClear:"sheet-clear",shClose:"sheet-close",timeBtn:"time-open",swap:"swap-route",addStop:"add-stop",pMinus:"passengers-minus",pPlus:"passengers-plus",iMinus:"items-minus",iPlus:"items-plus",lang:"language",instBtn:"install",kaspiBtn:"thanks-open",kcopy:"kaspi-copy",cPrev:"calendar-prev",cNext:"calendar-next"};
-  if(name)gcEvent(NM[name]||name);},true);
-document.querySelectorAll(".sw input").forEach(i=>i.addEventListener("change",()=>gcEvent("toggle-"+i.id+(i.checked?"-on":"-off"))));
-document.querySelectorAll("details summary").forEach((x,k)=>x.addEventListener("click",()=>gcEvent(k?"open-settings":"open-breakdown")));
+/* only installs are tracked: installed from the browser prompt, and launches from the home screen (iPhone and Android) */
+const gcWhenReady=(n,tries=20)=>{if(window.goatcounter&&goatcounter.count)gcEvent(n);else if(tries)setTimeout(()=>gcWhenReady(n,tries-1),500);};
+if(standalone()&&!sessionStorage.getItem("jq-open")){sessionStorage.setItem("jq-open","1");gcWhenReady("app-open-"+(isIOS?"ios":/Android/.test(navigator.userAgent)?"android":"desktop"));}
 renderTimeBtn();
 applyTheme();renderAll();changedRoute();
 </script>
