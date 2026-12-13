@@ -180,6 +180,42 @@ input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appear
 .kbox b{display:block;margin:8px 0 12px;font-family:"IBM Plex Mono",monospace;font-weight:500;color:var(--ink)}
 .kbox .btn{width:100%}
 .kaspi{font-family:inherit}
+
+.tbtn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--hair2);background:var(--card);font-family:"IBM Plex Mono",monospace;font-size:16px;cursor:pointer;color:var(--ink)}
+.tbtn.empty{font-family:inherit;font-size:15px;color:var(--ink2)}
+.ovl{position:fixed;inset:0;background:rgba(0,0,0,.36);z-index:60;opacity:0;transition:opacity .2s var(--ease)}
+.ovl.on{opacity:1}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;background:var(--card);border-radius:20px 20px 0 0;padding:8px 20px calc(20px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;transform:translateY(100%);transition:transform .3s var(--ease);box-shadow:0 -8px 24px rgba(0,0,0,.12)}
+.sheet.on{transform:none}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--hair2);margin:0 auto 12px}
+.sh-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.sh-head b{font-size:18px;font-weight:500}
+.sh-x{width:40px;height:40px;border-radius:10px;border:0;background:var(--raised);color:var(--ink2);display:grid;place-items:center;cursor:pointer}
+.sh-foot{display:flex;gap:8px;margin-top:20px}
+.qk{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:16px}
+.qk button{flex:none;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--hair2);background:var(--card);font-size:15px;color:var(--ink2);cursor:pointer}
+.qk button b{font-family:"IBM Plex Mono",monospace;font-weight:500;color:var(--ink);margin-left:6px}
+.qk button.on{background:var(--acc-soft);border-color:var(--acc);color:var(--acc-ink)}
+.wheel{position:relative;display:flex;justify-content:center;gap:8px;height:220px;background:var(--raised);border-radius:14px;overflow:hidden}
+.wheel::before{content:"";position:absolute;left:12px;right:12px;top:88px;height:44px;border-radius:10px;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.08);pointer-events:none}
+.wheel::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--raised),transparent 35%,transparent 65%,var(--raised))}
+.col{position:relative;width:84px;height:220px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;padding:88px 0;-webkit-overflow-scrolling:touch}
+.col::-webkit-scrollbar{display:none}
+.col div{height:44px;line-height:44px;text-align:center;scroll-snap-align:center;font-family:"IBM Plex Mono",monospace;font-size:24px;color:var(--ink);cursor:pointer}
+.colon{position:relative;z-index:1;align-self:center;font-family:"IBM Plex Mono",monospace;font-size:24px}
+.typein{display:flex;align-items:center;gap:12px;margin-top:16px;font-size:14px;color:var(--ink2)}
+.typein input{flex:1;font-family:"IBM Plex Mono",monospace!important;text-align:center;min-height:48px!important}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-h b{font-size:16px;font-weight:500}
+.cal-h button{width:40px;height:40px;border-radius:10px;border:1px solid var(--hair2);background:var(--card);color:var(--ink2);cursor:pointer;display:grid;place-items:center}
+.cal-h button:disabled{opacity:.35;cursor:default}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .wdh{font-size:13px;color:var(--muted);padding:4px 0}
+.cal button{height:44px;border:0;border-radius:10px;background:none;font-size:16px;font-variant-numeric:tabular-nums;color:var(--ink);cursor:pointer}
+.cal button:disabled{color:var(--muted);opacity:.4;cursor:default}
+.cal button.today{box-shadow:inset 0 0 0 1px var(--hair2)}
+.cal button.sel{background:var(--acc);color:var(--card)}
+[data-theme=dark] .cal button.sel{color:#141413}
 [hidden]{display:none!important}
 @media (max-width:380px){body{font-size:16px}.rbig{font-size:40px}.card{padding:16px}.when button{font-size:13px}.stepper button{width:44px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -206,7 +242,7 @@ input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appear
   <div class="rmeta"><button class="link" id="addStop"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-t="addStop"></span></button><label class="km"><input type="number" id="km" inputmode="decimal">км</label></div>
   <div class="hint" id="kmHint"></div>
   <div class="when" id="when"></div><input type="date" id="dateIn" class="datein" aria-label="date">
-  <div class="trow"><label class="lbl" for="timeIn" data-t="depart"></label><input type="time" id="timeIn" step="300"><span class="arr" id="arr"></span></div>
+  <div class="trow"><span class="lbl" data-t="depart"></span><button class="tbtn" id="timeBtn"></button><span class="arr" id="arr"></span></div>
   <div class="recent" id="recent"></div>
 </section>
 
@@ -280,6 +316,13 @@ input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appear
 
 <div class="bar" id="bar"><div class="in"><b id="barBig">—</b><span id="barSm"></span></div></div>
 <div class="toast" id="toast"></div>
+<div class="ovl" id="ovl" hidden></div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div class="sh-head"><b id="shTitle"></b><button class="sh-x" id="shClose" aria-label="close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div id="shBody"></div>
+  <div class="sh-foot"><button class="btn g" id="shClear"></button><button class="btn w" id="shOk"></button></div>
+</div>
 
 <script>
 const norm=x=>(x||"").toLowerCase().replace(/[әғқңөұүһіё]/g,c=>({"ә":"а","ғ":"г","қ":"к","ң":"н","ө":"о","ұ":"у","ү":"у","һ":"х","і":"и","ё":"е"}[c]));
@@ -318,7 +361,7 @@ const CARS=[
 
 const FUELS={ai92:255,ai95:316,dt:357,gas:0};
 const T={
-kk:{depart:"Шығу уақыты",arrive:"Жетесіз шамамен",departL:"Шығу",pickDay:"Басқа күн",wxFar:"Ауа райы болжамы тек алдағы 16 күнге шығады. Сапар жақындағанда қайта қараңыз.",tripDay:"Сапар күні",mon:["қаңтар","ақпан","наурыз","сәуір","мамыр","маусым","шілде","тамыз","қыркүйек","қазан","қараша","желтоқсан"],wd:["Жс","Дс","Сс","Ср","Бс","Жм","Сб"],h1:"Қайда барасыз?",h2:"Көлік",wxT:"Жолдағы ауа райы",days:["Бүгін","Ертең","Бүрсігүні"],mid:"Жол ортасы",wxOk:"Ауа райы жақсы, жолыңыз болсын",wxErr:"Ауа райын жүктеу мүмкін болмады.",
+kk:{pickTime:"Уақытты таңдаңыз",timeT:"Шығу уақыты",dateT:"Сапар күні",clear:"Тазалау",done:"Дайын",typeT:"Немесе жазыңыз",qT:[["Таңертең","06:00"],["Ерте","08:00"],["Түсте","13:00"],["Кешке","18:00"],["Түнде","22:00"]],wdM:["Дс","Сс","Ср","Бс","Жм","Сб","Жс"],monN:["Қаңтар","Ақпан","Наурыз","Сәуір","Мамыр","Маусым","Шілде","Тамыз","Қыркүйек","Қазан","Қараша","Желтоқсан"],sat:"Сенбі",depart:"Шығу уақыты",arrive:"Жетесіз шамамен",departL:"Шығу",pickDay:"Басқа күн",wxFar:"Ауа райы болжамы тек алдағы 16 күнге шығады. Сапар жақындағанда қайта қараңыз.",tripDay:"Сапар күні",mon:["қаңтар","ақпан","наурыз","сәуір","мамыр","маусым","шілде","тамыз","қыркүйек","қазан","қараша","желтоқсан"],wd:["Жс","Дс","Сс","Ср","Бс","Жм","Сб"],h1:"Қайда барасыз?",h2:"Көлік",wxT:"Жолдағы ауа райы",days:["Бүгін","Ертең","Бүрсігүні"],mid:"Жол ортасы",wxOk:"Ауа райы жақсы, жолыңыз болсын",wxErr:"Ауа райын жүктеу мүмкін болмады.",
 W:{0:"Ашық",1:"Негізінен ашық",2:"Бұлтты",3:"Бұлыңғыр",45:"Тұман",51:"Сіркіреме",61:"Жаңбыр",66:"Мұзды жаңбыр",71:"Қар",80:"Нөсер",85:"Қалың қар",95:"Найзағай"},
 wn:{blizzard:["Боран қаупі", "Қар мен қатты жел күтіледі. Жол жабылуы мүмкін, шығар алдында жол жағдайын тексеріңіз."],snow:["Қар жауады", "Жол тайғақ болады. Жылдамдықты азайтыңыз, жолға көбірек уақыт бөліңіз."],ice:["Көктайғақ", "Мұзды жаңбыр жауады. Жол өте тайғақ, мүмкін болса, сапарды кейінге қалдырыңыз."],fog:["Тұман", "Көріну нашар. Шамдарды қосып, арақашықтықты сақтаңыз."],wind:["Қатты жел", "Екпіні {g} м/с-қа дейін. Рульді мықтап ұстаңыз."],frost:["Қатты аяз", "{t}°C-қа дейін суытады. Бакты толтырып, жылы киім мен су алыңыз."],heat:["Ыстық", "{t}°C-қа дейін. Су алыңыз, ұзақ аялдамада көлік ішінде отырмаңыз."],storm:["Найзағай","Нөсер мен найзағай болуы мүмкін."],rain:["Жаңбыр","Жол тайғақ болуы мүмкін, жылдамдықты азайтыңыз."]},wage:"Жүргізушінің табысы, ₸/сағат",wageL:"Жүргізушінің еңбегі",i:{
 wx:"Таңдалған күнгі жолдың басындағы, ортасындағы және соңындағы ауа райы болжамы. Дереккөзі: Open-Meteo.",
@@ -353,7 +396,7 @@ market:"inDrive пен такси қызметтеріндегі бір орын
  msgHead:"Жол ақысы",parcelHead:"Сәлемдеме",driverPays:"Жүргізуші",noFound:"Табылмады. Басқаша жазып көріңіз.",searching:"Ізделуде…",
  thx:"JOLAQY — жарнамасыз, тегін студенттік жоба.",thank:"Авторға рахмет айту",kaspiH:"Kaspi Gold арқылы кез келген соманы аудара аласыз. Нөмір экранда толық көрсетілмейді, батырма оны бірден көшіреді.",kcopy:"Kaspi нөмірін көшіру",kcopied:"Нөмір көшірілді. Енді Kaspi қосымшасында «Аударымдар» бөліміне қойыңыз",
  disc:"Есеп шамамен жасалған. Деректеріңіз ешқайда жіберілмейді."},
-ru:{depart:"Время выезда",arrive:"Прибытие около",departL:"Выезд",pickDay:"Другой день",wxFar:"Прогноз погоды есть только на 16 дней вперёд. Загляните ближе к поездке.",tripDay:"Дата поездки",mon:["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"],wd:["Вс","Пн","Вт","Ср","Чт","Пт","Сб"],h1:"Куда едете?",h2:"Машина",wxT:"Погода в пути",days:["Сегодня","Завтра","Послезавтра"],mid:"Середина пути",wxOk:"Погода хорошая, счастливого пути",wxErr:"Не удалось загрузить погоду.",
+ru:{pickTime:"Выбрать время",timeT:"Время выезда",dateT:"Дата поездки",clear:"Сбросить",done:"Готово",typeT:"Или введите",qT:[["Утром","06:00"],["Рано","08:00"],["Днём","13:00"],["Вечером","18:00"],["Ночью","22:00"]],wdM:["Пн","Вт","Ср","Чт","Пт","Сб","Вс"],monN:["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"],sat:"Суббота",depart:"Время выезда",arrive:"Прибытие около",departL:"Выезд",pickDay:"Другой день",wxFar:"Прогноз погоды есть только на 16 дней вперёд. Загляните ближе к поездке.",tripDay:"Дата поездки",mon:["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"],wd:["Вс","Пн","Вт","Ср","Чт","Пт","Сб"],h1:"Куда едете?",h2:"Машина",wxT:"Погода в пути",days:["Сегодня","Завтра","Послезавтра"],mid:"Середина пути",wxOk:"Погода хорошая, счастливого пути",wxErr:"Не удалось загрузить погоду.",
 W:{0:"Ясно",1:"В основном ясно",2:"Облачно",3:"Пасмурно",45:"Туман",51:"Морось",61:"Дождь",66:"Ледяной дождь",71:"Снег",80:"Ливень",85:"Снегопад",95:"Гроза"},
 wn:{blizzard:["Риск бурана","Снег и сильный ветер. Дорогу могут закрыть, перед выездом проверьте обстановку."],snow:["Снег", "Дорога будет скользкой. Снизьте скорость, заложите больше времени на дорогу."],ice:["Гололёд","Ледяной дождь. Дорога очень скользкая, по возможности перенесите поездку."],fog:["Туман","Плохая видимость. Включите фары, держите дистанцию."],wind:["Сильный ветер","Порывы до {g} м/с. Крепче держите руль."],frost:["Сильный мороз", "До {t}°C. Заправьте полный бак, возьмите тёплую одежду и воду."],heat:["Жара", "До {t}°C. Возьмите воду, на долгих стоянках не сидите в машине."],storm:["Гроза","Возможны ливень и гроза."],rain:["Дождь","Дорога может быть скользкой, снизьте скорость."]},wage:"Заработок водителя, ₸/час",wageL:"Работа водителя",i:{
 wx:"Прогноз на выбранный день для начала, середины и конца пути. Данные Open-Meteo.",
@@ -514,7 +557,7 @@ function renderAll(){
   const fuel=$("fuel").value;$("fuel").innerHTML=Object.keys(FUELS).map(k=>`<option value="${k}">${t(k)}</option>`).join("");if(fuel)$("fuel").value=fuel;
   placeBox(document.querySelector('[data-p="0"]'),()=>S.pts[0],v=>S.pts[0]=v);
   placeBox(document.querySelector('[data-p="1"]'),()=>S.pts[1],v=>S.pts[1]=v);
-  carBox();renderChips();renderRecent();weather();renderStops();renderPeople();calc();
+  carBox();renderChips();renderRecent();weather();if(window.renderTimeBtn&&$("timeBtn"))renderTimeBtn();renderStops();renderPeople();calc();
 }
 
 const fmtH=h=>{const H=Math.floor(h),M=Math.round((h-H)*60);return S.lang==="kk"?`${H} сағ ${M} мин`:`${H} ч ${M} мин`;};
@@ -629,10 +672,9 @@ $("kcopy").onclick=async()=>{let ok=false;try{await navigator.clipboard.writeTex
   if(!ok){const ta=document.createElement("textarea");ta.value=KN();document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch{}ta.remove();}
   toast(t("kcopied"));};
 $("when").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset.d;
-  if(d==="pick"){const inp=$("dateIn");inp.min=isoD(today0());const mx=today0();mx.setDate(mx.getDate()+90);inp.max=isoD(mx);inp.value=S.date||inp.min;
-    try{inp.showPicker();}catch{inp.focus();inp.click();}return;}
+  if(d==="pick"){openDate();return;}
   const x=today0();x.setDate(x.getDate()+(+d));S.date=isoD(x);weather();calc();};
-$("timeIn").addEventListener("change",()=>{S.time=$("timeIn").value;calc();});
+
 $("dateIn").addEventListener("change",()=>{if($("dateIn").value){S.date=$("dateIn").value;weather();calc();}});
 $("winter").addEventListener("change",()=>{S.winterSet=true;});
 $("recent").onclick=e=>{const i=e.target.dataset.r;if(i!=null){const r=$("recent")._l[+i];S.pts=[r.a,r.b];S.stops=[];renderAll();changedRoute();}};
@@ -648,7 +690,60 @@ document.addEventListener("click",e=>{const b=e.target.closest(".i"),tip=$("tip"
   if(r.bottom+10+tip.offsetHeight>innerHeight-90){tip.style.top=(r.top-10-tip.offsetHeight)+"px";}},true);
 addEventListener("scroll",()=>$("tip").hidden=true,{passive:true});
 document.querySelectorAll("#wage,#pickup").forEach(i=>i.addEventListener("input",calc));
-if(S.time)$("timeIn").value=S.time;
+
+
+/* ---- bottom sheet pickers ---- */
+let shOk=null,shClear=null;
+function openSheet(title,html,onOk,onClear){$("shTitle").textContent=title;$("shBody").innerHTML=html;$("shOk").textContent=t("done");$("shClear").textContent=t("clear");
+  shOk=onOk;shClear=onClear;$("ovl").hidden=false;$("sheet").hidden=false;requestAnimationFrame(()=>{$("ovl").classList.add("on");$("sheet").classList.add("on");});}
+function closeSheet(){$("ovl").classList.remove("on");$("sheet").classList.remove("on");setTimeout(()=>{$("ovl").hidden=true;$("sheet").hidden=true;},250);}
+$("ovl").onclick=closeSheet;$("shClose").onclick=closeSheet;
+$("shOk").onclick=()=>{shOk&&shOk();closeSheet();};$("shClear").onclick=()=>{shClear&&shClear();closeSheet();};
+const pad=n=>String(n).padStart(2,"0");
+function renderTimeBtn(){const b=$("timeBtn");b.textContent=S.time||t("pickTime");b.classList.toggle("empty",!S.time);}
+function openTime(){
+  let [h,m]=(S.time||"08:00").split(":").map(Number);m=Math.round(m/5)*5%60;
+  const col=(id,n,step)=>`<div class="col" id="${id}">${Array.from({length:n},(_,i)=>`<div data-v="${i*step}">${pad(i*step)}</div>`).join("")}</div>`;
+  openSheet(t("timeT"),`<div class="qk" id="qkT">${t("qT").map(([l,v])=>`<button data-v="${v}">${l}<b>${v}</b></button>`).join("")}</div>
+   <div class="wheel">${col("colH",24,1)}<span class="colon">:</span>${col("colM",12,5)}</div>
+   <label class="typein"><span>${t("typeT")}</span><input type="text" id="tType" inputmode="numeric" maxlength="5" placeholder="08:30"></label>`,
+   ()=>{S.time=`${pad(h)}:${pad(m)}`;renderTimeBtn();calc();},()=>{S.time="";renderTimeBtn();calc();});
+  const H=$("colH"),M=$("colM"),IH=44;
+  const setW=(smooth)=>{H.scrollTo({top:h*IH,behavior:smooth?"smooth":"auto"});M.scrollTo({top:m/5*IH,behavior:smooth?"smooth":"auto"});$("tType").value=`${pad(h)}:${pad(m)}`;};
+  requestAnimationFrame(()=>setW(false));
+  let tm;const onS=()=>{clearTimeout(tm);tm=setTimeout(()=>{h=Math.min(23,Math.max(0,Math.round(H.scrollTop/IH)));m=Math.min(55,Math.max(0,Math.round(M.scrollTop/IH)*5));$("tType").value=`${pad(h)}:${pad(m)}`;},90);};
+  H.addEventListener("scroll",onS,{passive:true});M.addEventListener("scroll",onS,{passive:true});
+  [H,M].forEach(c=>c.addEventListener("click",e=>{const v=e.target.dataset.v;if(v==null)return;if(c===H)h=+v;else m=+v;setW(true);}));
+  $("qkT").onclick=e=>{const b=e.target.closest("button");if(!b)return;[h,m]=b.dataset.v.split(":").map(Number);setW(true);};
+  $("tType").addEventListener("input",e=>{let v=e.target.value.replace(/[^\d]/g,"").slice(0,4);if(v.length>2)v=v.slice(0,2)+":"+v.slice(2);e.target.value=v;
+    const mm=v.match(/^(\d{1,2}):(\d{2})$/);if(mm&&+mm[1]<24&&+mm[2]<60){h=+mm[1];m=+mm[2];H.scrollTo({top:h*IH,behavior:"smooth"});M.scrollTo({top:Math.round(m/5)*IH,behavior:"smooth"});}});
+}
+$("timeBtn").onclick=openTime;
+function openDate(){
+  const t0=today0(),max=new Date(t0);max.setDate(max.getDate()+90);
+  let sel=S.date?new Date(S.date+"T00:00:00"):new Date(t0),view=new Date(sel.getFullYear(),sel.getMonth(),1);
+  const sat=new Date(t0);sat.setDate(sat.getDate()+((6-sat.getDay()+7)%7||7));
+  const quick=[[t("days")[0],t0],[t("days")[1],new Date(+t0+864e5)],[t("sat"),sat]];
+  openSheet(t("dateT"),`<div class="qk" id="qkD">${quick.map(([l,d],i)=>`<button data-i="${i}">${l}<b>${d.getDate()}.${pad(d.getMonth()+1)}</b></button>`).join("")}</div>
+    <div class="cal-h"><button id="cPrev" aria-label="prev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button><b id="cMon"></b><button id="cNext" aria-label="next"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button></div>
+    <div class="cal" id="cal"></div>
+    <label class="typein"><span>${t("typeT")}</span><input type="text" id="dType" inputmode="numeric" maxlength="5" placeholder="20.12"></label>`,
+    ()=>{S.date=isoD(sel);weather();calc();},()=>{S.date=isoD(t0);weather();calc();});
+  const draw=()=>{$("cMon").textContent=`${t("monN")[view.getMonth()]} ${view.getFullYear()}`;
+    const first=(view.getDay()+6)%7,n=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();let h=t("wdM").map(w=>`<span class="wdh">${w}</span>`).join("")+"<span></span>".repeat(first);
+    for(let d=1;d<=n;d++){const x=new Date(view.getFullYear(),view.getMonth(),d);h+=`<button data-d="${d}" ${x<t0||x>max?"disabled":""} class="${+x===+t0?"today":""} ${+x===+sel?"sel":""}">${d}</button>`;}
+    $("cal").innerHTML=h;$("cPrev").disabled=view<=new Date(t0.getFullYear(),t0.getMonth(),1);$("cNext").disabled=new Date(view.getFullYear(),view.getMonth()+1,1)>max;
+    $("dType").value=`${pad(sel.getDate())}.${pad(sel.getMonth()+1)}`;};
+  draw();
+  $("cPrev").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);draw();};
+  $("cNext").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);draw();};
+  $("cal").onclick=e=>{const d=e.target.dataset.d;if(!d)return;sel=new Date(view.getFullYear(),view.getMonth(),+d);draw();};
+  $("qkD").onclick=e=>{const b=e.target.closest("button");if(!b)return;sel=new Date(quick[+b.dataset.i][1]);view=new Date(sel.getFullYear(),sel.getMonth(),1);draw();};
+  $("dType").addEventListener("input",e=>{let v=e.target.value.replace(/[^\d]/g,"").slice(0,4);if(v.length>2)v=v.slice(0,2)+"."+v.slice(2);e.target.value=v;
+    const mm=v.match(/^(\d{1,2})\.(\d{2})$/);if(!mm)return;let x=new Date(t0.getFullYear(),+mm[2]-1,+mm[1]);if(x<t0)x=new Date(t0.getFullYear()+1,+mm[2]-1,+mm[1]);
+    if(x.getDate()===+mm[1]&&x>=t0&&x<=max){sel=x;view=new Date(x.getFullYear(),x.getMonth(),1);const k=e.target.value;draw();e.target.value=k;}});
+}
+renderTimeBtn();
 applyTheme();renderAll();changedRoute();
 </script>
 <script data-goatcounter="https://gradesplus.goatcounter.com/count" data-goatcounter-settings='{"path":"/jolaky"}' async src="//gc.zgo.at/count.js"></script>
