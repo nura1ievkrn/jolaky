@@ -19,6 +19,4 @@
 - Елді мекендер: Nominatim (OpenStreetMap)
 - Ауа райы: Open-Meteo
 
-Дизайн өңдеуі [unslop](https://github.com/heydamir/unslop) нұсқаулығы бойынша жасалды (Damir Sokolovsky, CC BY 4.0).
-
 MIT лицензиясы · Kayrali Nuraliyev
