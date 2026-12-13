@@ -108,7 +108,8 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
 .tk-route i::before,.tk-route i::after{content:"";position:absolute;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
 .tk-route i::before{left:-2px}.tk-route i::after{right:-2px}
 .tk-route span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42%}
-.tk-meta{display:flex;gap:16px;margin-top:6px;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted)}
+.tk-meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted)}
+.tk-meta span{white-space:nowrap}
 .perf{position:relative;height:0;border-top:2px dashed var(--hair2);margin:0 16px}
 .perf::before,.perf::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:1px solid var(--hair2)}
 .perf::before{left:-27px;clip-path:inset(0 0 0 50%)}.perf::after{right:-27px;clip-path:inset(0 50% 0 0)}
