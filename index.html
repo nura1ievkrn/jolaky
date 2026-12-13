@@ -218,6 +218,10 @@ input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appear
 .cal button.today{box-shadow:inset 0 0 0 1px var(--hair2)}
 .cal button.sel{background:var(--acc);color:var(--card)}
 [data-theme=dark] .cal button.sel{color:#141413}
+.inst{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:0 0 12px;border-radius:10px;border:1px solid var(--hair2);background:var(--card);color:var(--acc-ink);font-size:15px;font-weight:500;cursor:pointer}
+.steps{list-style:none;display:flex;flex-direction:column;gap:12px}
+.steps li{display:flex;align-items:center;gap:12px;font-size:16px;line-height:1.4}
+.si{flex:none;width:40px;height:40px;border-radius:10px;background:var(--raised);display:grid;place-items:center;color:var(--acc-ink)}
 [hidden]{display:none!important}
 @media (max-width:380px){body{font-size:16px}.rbig{font-size:40px}.card{padding:16px}.when button{font-size:13px}.stepper button{width:44px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -233,6 +237,7 @@ input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appear
   <button class="ic" id="lang"></button>
 </header>
 
+<button class="inst" id="instBtn" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/></svg><span data-t="install"></span></button>
 <div class="seg" id="modes"><button data-m="ride" data-t="mRide"></button><button data-m="deliv" data-t="mDeliv"></button></div>
 
 <section class="card">
@@ -363,7 +368,7 @@ const CARS=[
 
 const FUELS={ai92:255,ai95:316,dt:357,gas:0};
 const T={
-kk:{pickTime:"Уақытты таңдаңыз",timeT:"Шығу уақыты",dateT:"Сапар күні",clear:"Тазалау",done:"Дайын",typeT:"Немесе жазыңыз",qT:[["Таңертең","06:00"],["Ерте","08:00"],["Түсте","13:00"],["Кешке","18:00"],["Түнде","22:00"]],wdM:["Дс","Сс","Ср","Бс","Жм","Сб","Жс"],monN:["Қаңтар","Ақпан","Наурыз","Сәуір","Мамыр","Маусым","Шілде","Тамыз","Қыркүйек","Қазан","Қараша","Желтоқсан"],sat:"Сенбі",depart:"Шығу уақыты",arrive:"Жетесіз шамамен",departL:"Шығу",pickDay:"Басқа күн",wxFar:"Ауа райы болжамы тек алдағы 16 күнге шығады. Сапар жақындағанда қайта қараңыз.",tripDay:"Сапар күні",mon:["қаңтар","ақпан","наурыз","сәуір","мамыр","маусым","шілде","тамыз","қыркүйек","қазан","қараша","желтоқсан"],wd:["Жс","Дс","Сс","Ср","Бс","Жм","Сб"],h1:"Қайда барасыз?",h2:"Көлік",wxT:"Жолдағы ауа райы",days:["Бүгін","Ертең","Бүрсігүні"],mid:"Жол ортасы",wxOk:"Ауа райы жақсы, жолыңыз болсын",wxErr:"Ауа райын жүктеу мүмкін болмады.",
+kk:{install:"Телефонға орнату",iosT:"iPhone-ға орнату",ios1:"Safari-дің төменгі жағындағы «Бөлісу» белгісін басыңыз",ios2:"Тізімнен «Басты экранға қосу» таңдаңыз",ios3:"Жоғарыдағы «Қосу» түймесін басыңыз. JOLAQY белгісі басты экранда пайда болады",iosNote:"Бұл тек Safari браузерінде жұмыс істейді.",installed:"JOLAQY орнатылды",pickTime:"Уақытты таңдаңыз",timeT:"Шығу уақыты",dateT:"Сапар күні",clear:"Тазалау",done:"Дайын",typeT:"Немесе жазыңыз",qT:[["Таңертең","06:00"],["Ерте","08:00"],["Түсте","13:00"],["Кешке","18:00"],["Түнде","22:00"]],wdM:["Дс","Сс","Ср","Бс","Жм","Сб","Жс"],monN:["Қаңтар","Ақпан","Наурыз","Сәуір","Мамыр","Маусым","Шілде","Тамыз","Қыркүйек","Қазан","Қараша","Желтоқсан"],sat:"Сенбі",depart:"Шығу уақыты",arrive:"Жетесіз шамамен",departL:"Шығу",pickDay:"Басқа күн",wxFar:"Ауа райы болжамы тек алдағы 16 күнге шығады. Сапар жақындағанда қайта қараңыз.",tripDay:"Сапар күні",mon:["қаңтар","ақпан","наурыз","сәуір","мамыр","маусым","шілде","тамыз","қыркүйек","қазан","қараша","желтоқсан"],wd:["Жс","Дс","Сс","Ср","Бс","Жм","Сб"],h1:"Қайда барасыз?",h2:"Көлік",wxT:"Жолдағы ауа райы",days:["Бүгін","Ертең","Бүрсігүні"],mid:"Жол ортасы",wxOk:"Ауа райы жақсы, жолыңыз болсын",wxErr:"Ауа райын жүктеу мүмкін болмады.",
 W:{0:"Ашық",1:"Негізінен ашық",2:"Бұлтты",3:"Бұлыңғыр",45:"Тұман",51:"Сіркіреме",61:"Жаңбыр",66:"Мұзды жаңбыр",71:"Қар",80:"Нөсер",85:"Қалың қар",95:"Найзағай"},
 wn:{blizzard:["Боран қаупі", "Қар мен қатты жел күтіледі. Жол жабылуы мүмкін, шығар алдында жол жағдайын тексеріңіз."],snow:["Қар жауады", "Жол тайғақ болады. Жылдамдықты азайтыңыз, жолға көбірек уақыт бөліңіз."],ice:["Көктайғақ", "Мұзды жаңбыр жауады. Жол өте тайғақ, мүмкін болса, сапарды кейінге қалдырыңыз."],fog:["Тұман", "Көріну нашар. Шамдарды қосып, арақашықтықты сақтаңыз."],wind:["Қатты жел", "Екпіні {g} м/с-қа дейін. Рульді мықтап ұстаңыз."],frost:["Қатты аяз", "{t}°C-қа дейін суытады. Бакты толтырып, жылы киім мен су алыңыз."],heat:["Ыстық", "{t}°C-қа дейін. Су алыңыз, ұзақ аялдамада көлік ішінде отырмаңыз."],storm:["Найзағай","Нөсер мен найзағай болуы мүмкін."],rain:["Жаңбыр","Жол тайғақ болуы мүмкін, жылдамдықты азайтыңыз."]},wage:"Жүргізушінің табысы, ₸/сағат",wageL:"Жүргізушінің еңбегі",i:{
 wx:"Таңдалған күнгі жолдың басындағы, ортасындағы және соңындағы ауа райы болжамы. Дереккөзі: Open-Meteo.",
@@ -398,7 +403,7 @@ market:"inDrive пен такси қызметтеріндегі бір орын
  msgHead:"Жол ақысы",parcelHead:"Сәлемдеме",driverPays:"Жүргізуші",noFound:"Табылмады. Басқаша жазып көріңіз.",searching:"Ізделуде…",
  thx:"JOLAQY — жарнамасыз, тегін студенттік жоба.",thank:"Авторға рахмет айту",kaspiH:"Kaspi Gold арқылы кез келген соманы аудара аласыз. Нөмір экранда толық көрсетілмейді, батырма оны бірден көшіреді.",kcopy:"Kaspi нөмірін көшіру",kcopied:"Нөмір көшірілді. Енді Kaspi қосымшасында «Аударымдар» бөліміне қойыңыз",
  disc:"Есеп шамамен жасалған. Деректеріңіз ешқайда жіберілмейді."},
-ru:{pickTime:"Выбрать время",timeT:"Время выезда",dateT:"Дата поездки",clear:"Сбросить",done:"Готово",typeT:"Или введите",qT:[["Утром","06:00"],["Рано","08:00"],["Днём","13:00"],["Вечером","18:00"],["Ночью","22:00"]],wdM:["Пн","Вт","Ср","Чт","Пт","Сб","Вс"],monN:["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"],sat:"Суббота",depart:"Время выезда",arrive:"Прибытие около",departL:"Выезд",pickDay:"Другой день",wxFar:"Прогноз погоды есть только на 16 дней вперёд. Загляните ближе к поездке.",tripDay:"Дата поездки",mon:["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"],wd:["Вс","Пн","Вт","Ср","Чт","Пт","Сб"],h1:"Куда едете?",h2:"Машина",wxT:"Погода в пути",days:["Сегодня","Завтра","Послезавтра"],mid:"Середина пути",wxOk:"Погода хорошая, счастливого пути",wxErr:"Не удалось загрузить погоду.",
+ru:{install:"Установить на телефон",iosT:"Установка на iPhone",ios1:"Нажмите значок «Поделиться» внизу Safari",ios2:"Выберите «На экран «Домой»»",ios3:"Нажмите «Добавить» вверху. Значок JOLAQY появится на главном экране",iosNote:"Это работает только в браузере Safari.",installed:"JOLAQY установлен",pickTime:"Выбрать время",timeT:"Время выезда",dateT:"Дата поездки",clear:"Сбросить",done:"Готово",typeT:"Или введите",qT:[["Утром","06:00"],["Рано","08:00"],["Днём","13:00"],["Вечером","18:00"],["Ночью","22:00"]],wdM:["Пн","Вт","Ср","Чт","Пт","Сб","Вс"],monN:["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"],sat:"Суббота",depart:"Время выезда",arrive:"Прибытие около",departL:"Выезд",pickDay:"Другой день",wxFar:"Прогноз погоды есть только на 16 дней вперёд. Загляните ближе к поездке.",tripDay:"Дата поездки",mon:["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"],wd:["Вс","Пн","Вт","Ср","Чт","Пт","Сб"],h1:"Куда едете?",h2:"Машина",wxT:"Погода в пути",days:["Сегодня","Завтра","Послезавтра"],mid:"Середина пути",wxOk:"Погода хорошая, счастливого пути",wxErr:"Не удалось загрузить погоду.",
 W:{0:"Ясно",1:"В основном ясно",2:"Облачно",3:"Пасмурно",45:"Туман",51:"Морось",61:"Дождь",66:"Ледяной дождь",71:"Снег",80:"Ливень",85:"Снегопад",95:"Гроза"},
 wn:{blizzard:["Риск бурана","Снег и сильный ветер. Дорогу могут закрыть, перед выездом проверьте обстановку."],snow:["Снег", "Дорога будет скользкой. Снизьте скорость, заложите больше времени на дорогу."],ice:["Гололёд","Ледяной дождь. Дорога очень скользкая, по возможности перенесите поездку."],fog:["Туман","Плохая видимость. Включите фары, держите дистанцию."],wind:["Сильный ветер","Порывы до {g} м/с. Крепче держите руль."],frost:["Сильный мороз", "До {t}°C. Заправьте полный бак, возьмите тёплую одежду и воду."],heat:["Жара", "До {t}°C. Возьмите воду, на долгих стоянках не сидите в машине."],storm:["Гроза","Возможны ливень и гроза."],rain:["Дождь","Дорога может быть скользкой, снизьте скорость."]},wage:"Заработок водителя, ₸/час",wageL:"Работа водителя",i:{
 wx:"Прогноз на выбранный день для начала, середины и конца пути. Данные Open-Meteo.",
@@ -696,7 +701,7 @@ document.querySelectorAll("#wage,#pickup").forEach(i=>i.addEventListener("input"
 
 /* ---- bottom sheet pickers ---- */
 let shOk=null,shClear=null;
-function openSheet(title,html,onOk,onClear){$("shTitle").textContent=title;$("shBody").innerHTML=html;$("shOk").textContent=t("done");$("shClear").textContent=t("clear");
+function openSheet(title,html,onOk,onClear){$("shTitle").textContent=title;$("shBody").innerHTML=html;$("shOk").textContent=t("done");$("shClear").textContent=t("clear");$("shClear").hidden=!onClear;
   shOk=onOk;shClear=onClear;$("ovl").hidden=false;$("sheet").hidden=false;requestAnimationFrame(()=>{$("ovl").classList.add("on");$("sheet").classList.add("on");});}
 function closeSheet(){$("ovl").classList.remove("on");$("sheet").classList.remove("on");setTimeout(()=>{$("ovl").hidden=true;$("sheet").hidden=true;},250);}
 $("ovl").onclick=closeSheet;$("shClose").onclick=closeSheet;
@@ -745,6 +750,20 @@ function openDate(){
     const mm=v.match(/^(\d{1,2})\.(\d{2})$/);if(!mm)return;let x=new Date(t0.getFullYear(),+mm[2]-1,+mm[1]);if(x<t0)x=new Date(t0.getFullYear()+1,+mm[2]-1,+mm[1]);
     if(x.getDate()===+mm[1]&&x>=t0&&x<=max){sel=x;view=new Date(x.getFullYear(),x.getMonth(),1);const k=e.target.value;draw();e.target.value=k;}});
 }
+/* ---- install button ---- */
+let instEvt=null;
+const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const showInst=v=>{$("instBtn").hidden=!v||standalone();};
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEvt=e;showInst(true);});
+addEventListener("appinstalled",()=>{instEvt=null;showInst(false);toast(t("installed"));});
+if(isIOS)showInst(true);
+$("instBtn").onclick=async()=>{
+  if(instEvt){instEvt.prompt();const r=await instEvt.userChoice.catch(()=>null);if(r&&r.outcome==="accepted")showInst(false);instEvt=null;return;}
+  const SH='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  const PL='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+  const OK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
+  openSheet(t("iosT"),`<ol class="steps">${[[SH,t("ios1")],[PL,t("ios2")],[OK,t("ios3")]].map(([i,x])=>`<li><span class="si">${i}</span><span>${x}</span></li>`).join("")}</ol><p class="hint">${t("iosNote")}</p>`,null,null);};
 renderTimeBtn();
 applyTheme();renderAll();changedRoute();
 </script>
