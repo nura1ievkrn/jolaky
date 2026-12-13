@@ -173,6 +173,33 @@ input:focus,select:focus{border-color:var(--g2);box-shadow:0 0 0 4px var(--acc-s
 @media (max-width:400px){.stepper button{width:44px;height:48px;font-size:22px}.stepper output{min-width:40px}.title span{font-size:12px}.card{padding:16px}.when button{font-size:14px}}
 .prow>div:first-child{min-width:0}
 .ok{margin-top:10px;font-size:15px;color:var(--muted)}
+
+/* calm single-accent theme: steppe sky */
+:root{--bg:#f6f7f8;--card:#fff;--field:#f1f3f5;--line:#e4e7eb;--line2:#cfd5dc;--ink:#1f2a33;--muted:#5b6873;--soft:#8a96a0;
+ --acc:#3d7fa3;--acc-soft:#e6f0f5;--acc-ink:#2c6585;--on-acc:#fff;--gold:#3d7fa3;--gold-soft:#fdf3e1;--barbg:rgba(255,255,255,.96)}
+[data-theme=dark]{--bg:#16191c;--card:#1f2327;--field:#272c31;--line:#2e3439;--line2:#3c434a;--ink:#e6eaed;--muted:#a3acb4;--soft:#7c868f;
+ --acc:#6aa9c9;--acc-soft:#22313a;--acc-ink:#8cc0da;--on-acc:#11181d;--gold:#6aa9c9;--gold-soft:#332b1d;--barbg:rgba(31,35,39,.96)}
+.hero{display:none}
+header .title b{color:var(--acc-ink)}header .title span{color:var(--muted);opacity:1}
+header .ic{background:var(--card);border-color:var(--line);color:var(--ink)}
+.logo{border-color:var(--line2);color:var(--soft)}
+.seg{background:var(--card);border:1px solid var(--line);backdrop-filter:none}
+.seg button{color:var(--muted)}
+.seg button.on,[data-theme=dark] .seg button.on{background:var(--acc);color:var(--on-acc)}
+.card{box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.res{background:var(--acc);box-shadow:none}
+.res::before{display:none}
+.rl{background:rgba(255,255,255,.2);color:var(--on-acc)}
+.btn.w{background:var(--on-acc);color:var(--acc-ink)}
+[data-theme=dark] .btn.w{background:#11181d;color:var(--acc-ink)}
+.btn.g{background:rgba(255,255,255,.18);color:var(--on-acc)}
+[data-theme=dark] .btn.g{background:rgba(0,0,0,.12)}
+.res .i,.mk .i{background:rgba(255,255,255,.25);color:var(--on-acc)}
+.mk .tr{background:rgba(255,255,255,.25)}.mk .zone{background:rgba(255,255,255,.55)}
+.mk .pin{background:var(--on-acc);border-color:var(--acc)}
+.fact b,[data-theme=dark] .fact b{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--acc-ink)}
+.stepper button{color:var(--acc-ink)}
+.warn{border-left-color:#d9a441}
 </style>
 </head>
 <body style="position:relative">
@@ -412,7 +439,7 @@ function carBox(){combo($("carBox"),{ph:t("carSearch"),get:()=>CARS[$("car").val
   set:c=>{$("car").value=CARS.indexOf(c);applyCar(true);renderPeople();calc();},
   row:c=>`${carName(c)}<span class="tag">${t("seats")(c[1])}</span><small>${c[2]} л/100 км · ${t(c[3])}</small>`,
   local:q=>CARS.filter(c=>!q||norm(c[0]+" "+c[5]).includes(q))});}
-function applyTheme(){const d=S.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=d;document.querySelector('meta[name=theme-color]').content=d==="dark"?"#0f1110":"#f1f2ee";}
+function applyTheme(){const d=S.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=d;document.querySelector('meta[name=theme-color]').content=d==="dark"?"#16191c":"#f6f7f8";}
 
 const hav=(a,b)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lon-a.lon);const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));};
 let rid=0;
