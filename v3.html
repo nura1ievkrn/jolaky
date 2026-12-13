@@ -118,9 +118,43 @@ footer{text-align:center;font-size:13px;color:var(--soft);margin:10px 0 20px;lin
 .recent button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:8px 14px;font-size:15px;color:var(--muted);cursor:pointer}
 .chips button.on{border-color:var(--gold);background:var(--gold-soft);color:var(--ink)}
 [hidden]{display:none!important}
+
+/* gradient look */
+body{background:var(--bg)}
+.hero{position:absolute;left:0;right:0;top:0;height:300px;z-index:-1;background:linear-gradient(135deg,var(--g1) 0%,var(--g2) 55%,var(--g3) 100%);border-radius:0 0 36px 36px;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,var(--gold) 0%,transparent 70%);opacity:.45}
+:root{--g1:#1d3f8f;--g2:#2a7fd0;--g3:#27b8d8}
+[data-theme=dark]{--g1:#11264f;--g2:#1b4f8f;--g3:#17708a}
+header .title b,header .title span{color:#fff}header .title span{opacity:.85}
+header .ic{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.25);color:#fff}
+.logo{border-color:rgba(255,255,255,.5);color:rgba(255,255,255,.8)}
+.seg{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.22);box-shadow:none;backdrop-filter:blur(6px)}
+.seg button{color:rgba(255,255,255,.85)}
+.seg button.on{background:#fff;color:var(--g1)}
+[data-theme=dark] .seg button.on{background:var(--card);color:#fff}
+.card{box-shadow:0 2px 6px rgba(20,40,80,.06),0 12px 28px rgba(20,40,80,.06)}
+[data-theme=dark] .card{box-shadow:none}
+.res{background:linear-gradient(135deg,var(--g1) 0%,var(--g2) 60%,var(--g3) 100%);outline:none;position:relative;overflow:hidden;box-shadow:0 14px 34px rgba(30,70,150,.28)}
+.res::before{content:"";position:absolute;left:-50px;bottom:-70px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,var(--gold),transparent 70%);opacity:.35;pointer-events:none}
+.res>*{position:relative}
+.rl{display:inline-block;background:var(--gold);color:#3a2a00;border-radius:8px;padding:2px 10px;opacity:1}
+.btn.w{background:linear-gradient(135deg,#ffd45c,#f2a93b);color:#3a2a00}
+.stepper button{color:var(--g2)}
+.seg button,.btn,.chips button,.stepper button{transition:transform .1s}
+.seg button:active,.btn:active,.chips button:active,.stepper button:active{transform:scale(.96)}
+.mk .pin{background:#ffd45c}
+.fact b{background:linear-gradient(135deg,var(--g1),var(--g3));-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme=dark] .fact b{background:linear-gradient(135deg,#7fb6ff,#5fd6ef);-webkit-background-clip:text;background-clip:text}
+.i{display:inline-grid;place-items:center;width:22px;height:22px;margin-left:6px;border-radius:50%;border:0;background:var(--acc-soft);color:var(--acc-ink);font:700 13px/1 Georgia,serif;font-style:italic;vertical-align:1px;cursor:pointer;flex:none}
+.res .i,.mk .i{background:rgba(255,255,255,.22);color:#fff}
+.tip{position:fixed;z-index:50;max-width:300px;background:var(--ink);color:var(--bg);font-size:15px;line-height:1.45;padding:12px 14px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.tip::before{content:"";position:absolute;top:-6px;left:var(--ax,20px);width:12px;height:12px;background:var(--ink);transform:rotate(45deg)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
-<body>
+<body style="position:relative">
+<div class="hero"></div>
+<div class="tip" id="tip" hidden></div>
 <div class="wrap">
 <header>
   <div class="logo">LOGO</div>
@@ -136,26 +170,26 @@ footer{text-align:center;font-size:13px;color:var(--soft);margin:10px 0 20px;lin
     <div class="rf"><div class="place" data-p="0"></div><div id="stops" style="display:contents"></div><div class="place" data-p="1"></div></div>
     <button class="ic" id="swap" aria-label="swap" style="font-size:20px">⇅</button>
   </div>
-  <div class="rmeta"><button class="link" id="addStop" data-t="addStop"></button><label class="km"><input type="number" id="km" inputmode="decimal">км</label></div>
+  <div class="rmeta"><button class="link" id="addStop" data-t="addStop"></button><label class="km"><input type="number" id="km" inputmode="decimal">км</label><button class="i" data-i="km" aria-label="?">i</button></div>
   <div class="hint" id="kmHint"></div>
   <div class="recent" id="recent"></div>
 </section>
 
 <section class="card">
-  <label class="lbl" data-t="car"></label>
+  <label class="lbl"><span data-t="car"></span><button class="i" data-i="car" aria-label="?">i</button></label>
   <div class="place" id="carBox"></div><input type="hidden" id="car">
   <div data-mode="ride">
-    <div class="prow"><div><div class="lbl" data-t="people"></div><div class="hint" id="pOf"></div></div>
+    <div class="prow"><div><div class="lbl"><span data-t="people"></span><button class="i" data-i="people" aria-label="?">i</button></div><div class="hint" id="pOf"></div></div>
       <div class="stepper"><button id="pMinus">−</button><output id="pCount"></output><button id="pPlus">+</button></div></div>
     <div id="people"></div>
-    <label class="sw"><span><span data-t="friends"></span><small data-t="friendsH"></small></span><input type="checkbox" id="friends"></label>
+    <label class="sw"><span><span data-t="friends"></span><button class="i" data-i="friends" aria-label="?">i</button><small data-t="friendsH"></small></span><input type="checkbox" id="friends"></label>
   </div>
   <div data-mode="deliv" hidden>
-    <div class="lbl" data-t="weight" style="margin-top:16px"></div>
+    <div class="lbl" style="margin-top:16px"><span data-t="weight"></span><button class="i" data-i="weight" aria-label="?">i</button></div>
     <div class="chips" id="chips"></div>
     <div class="prow"><div class="lbl" data-t="items"></div>
       <div class="stepper"><button id="iMinus">−</button><output id="iCount"></output><button id="iPlus">+</button></div></div>
-    <label class="sw"><span><span data-t="special"></span><small data-t="specialH"></small></span><input type="checkbox" id="special"></label>
+    <label class="sw"><span><span data-t="special"></span><button class="i" data-i="special" aria-label="?">i</button><small data-t="specialH"></small></span><input type="checkbox" id="special"></label>
     <div id="specialBox" hidden>
       <div class="grid f"><div><label class="lbl" data-t="base"></label><input type="number" id="base" inputmode="decimal" value="1500"></div>
       <div><label class="lbl" data-t="wait"></label><input type="number" id="wait" inputmode="numeric" value="0"></div></div>
@@ -166,7 +200,7 @@ footer{text-align:center;font-size:13px;color:var(--soft);margin:10px 0 20px;lin
 </section>
 
 <section class="res" id="res">
-  <div class="rl" id="rLbl"></div>
+  <div><span class="rl" id="rLbl"></span><button class="i" data-i="result" aria-label="?">i</button></div>
   <div class="rbig" id="rBig">—</div>
   <div class="rsub" id="rSub"></div>
   <div class="rlist" id="rList"></div>
@@ -175,20 +209,21 @@ footer{text-align:center;font-size:13px;color:var(--soft);margin:10px 0 20px;lin
   <div class="rbtns"><button class="btn w" id="bShare" data-t="send"></button><button class="btn g" id="bCopy" data-t="copy"></button></div>
 </section>
 
-<section class="card" id="factsCard"><div class="lbl" data-t="trip"></div><div class="facts" id="facts"></div></section>
+<section class="card" id="factsCard"><div class="lbl"><span data-t="trip"></span><button class="i" data-i="trip" aria-label="?">i</button></div><div class="facts" id="facts"></div></section>
 
-<details class="card"><summary data-t="how"></summary><div class="in"><table class="bd" id="bd"></table><div class="hint" data-t="howH"></div></div></details>
+<details class="card"><summary><span data-t="how"></span></summary><div class="in"><table class="bd" id="bd"></table><div class="hint" data-t="howH"></div></div></details>
 
 <details class="card"><summary data-t="settings"></summary><div class="in">
-  <div class="grid"><div><label class="lbl" data-t="cons"></label><input type="number" id="cons" inputmode="decimal" step="0.1"></div>
+  <div class="grid"><div><label class="lbl"><span data-t="cons"></span><button class="i" data-i="cons" aria-label="?">i</button></label><input type="number" id="cons" inputmode="decimal" step="0.1"></div>
   <div><label class="lbl" data-t="fuel"></label><select id="fuel"></select></div></div>
-  <div class="grid f"><div><label class="lbl" data-t="price"></label><input type="number" id="price" inputmode="decimal"></div>
-  <div><label class="lbl" data-t="wear"></label><input type="number" id="wear" inputmode="decimal"></div></div>
+  <div class="grid f"><div><label class="lbl"><span data-t="price"></span><button class="i" data-i="price" aria-label="?">i</button></label><input type="number" id="price" inputmode="decimal"></div>
+  <div><label class="lbl"><span data-t="wear"></span><button class="i" data-i="wear" aria-label="?">i</button></label><input type="number" id="wear" inputmode="decimal"></div></div>
   <div class="hint" data-t="priceHint"></div>
-  <div class="grid f"><div><label class="lbl" data-t="profit"></label><input type="number" id="profit" inputmode="decimal"></div>
-  <div><label class="lbl" data-t="tolls"></label><input type="number" id="tolls" inputmode="decimal" value="0"></div></div>
+  <div class="grid f"><div data-mode="deliv"><label class="lbl"><span data-t="profit"></span><button class="i" data-i="profit" aria-label="?">i</button></label><input type="number" id="profit" inputmode="decimal"></div>
+  <div><label class="lbl"><span data-t="tolls"></span><button class="i" data-i="tolls" aria-label="?">i</button></label><input type="number" id="tolls" inputmode="decimal" value="0"></div></div>
   <div data-mode="ride">
-    <div class="f"><label class="lbl" data-t="pickup"></label><input type="number" id="pickup" inputmode="decimal" value="700"><div class="hint" data-t="pickupH"></div></div>
+    <div class="f"><label class="lbl"><span data-t="wage"></span><button class="i" data-i="wage" aria-label="?">i</button></label><input type="number" id="wage" inputmode="decimal" value="1500"></div>
+    <div class="f"><label class="lbl"><span data-t="pickup"></span><button class="i" data-i="pickup" aria-label="?">i</button></label><input type="number" id="pickup" inputmode="decimal" value="700"><div class="hint" data-t="pickupH"></div></div>
     <label class="sw"><span data-t="roundTogether"></span><input type="checkbox" id="roundT"></label>
     <label class="sw"><span data-t="emptyBack"></span><input type="checkbox" id="emptyBack"></label>
   </div>
@@ -241,7 +276,23 @@ const CARS=[
 
 const FUELS={ai92:255,ai95:316,dt:357,gas:0};
 const T={
-kk:{trip:"Сапар туралы",pickup:"Қала ішінде жинау, ₸/адам",pickupH:"Әр жолаушыны үйінен алып, жеткізіп салу.",pickupL:"Қала ішінде жинау",market:"Нарықта 1 орын",cheaper:"нарықтан арзан",normal:"нарықтағы бағамен бірдей",pricier:"нарықтан қымбат",marketH:"inDrive мен такси бағаларына қарап шамамен алынды",fTime:"жолда",fRest:"тынығу керек",fFuel:"бензин кетеді",fSave:"бірге барып үнемдейсіз",fNoRest:"тынықпай жетесіз",fAlone:"жалғыз жалдаса",recentL:"Соңғы:",tag:"Жол ақысын әділ есептеу",mRide:"Жолаушы",mDeliv:"Сәлемдеме",addStop:"＋ Аялдама",search:"Қала немесе ауыл",
+kk:{wage:"Жүргізушінің табысы, ₸/сағат",wageL:"Жүргізушінің еңбегі",i:{
+km:"Жол бойынша нақты қашықтық, карта арқылы есептеледі. Қате болса, өзіңіз түзете аласыз.",
+car:"Көлікке қарай бензин шығыны мен орын саны өздігінен қойылады.",
+people:"Көлікте қанша жолаушы барады. Адам аз болса, бір адамға келетін баға өседі, себебі шығын азырақ адамға бөлінеді.",
+friends:"Таныстармен бірге барғанда жүргізуші ақша тапқысы келмесе қосыңыз. Сонда тек бензин мен тозу бөлінеді, жүргізуші де өз үлесін төлейді.",
+weight:"Бір заттың шамамен салмағы. Ауыр зат көп орын алады, сондықтан қымбаттау.",
+special:"Жүргізуші бәрібір сол жаққа барса, өшірулі қалсын: сәлемдеме арзан болады. Тек осы жүк үшін арнайы барса, қосыңыз.",
+result:"Бензин, көлік тозуы, жүргізушінің жолдағы еңбегі және қала ішінде жинау қосылып, жолаушыларға бөлінеді. Толығын «Есеп қалай шықты?» бөлімінен көресіз.",
+trip:"Жол уақыты мен бензин көлігіңізге қарай шамамен есептеледі. Әр 2,5 сағат сайын тынығу ұсынылады.",
+cons:"Көлік 100 км жолға қанша литр жағады. Әр көліктікі әртүрлі, өзіңіз түзете аласыз.",
+price:"Бір литр жанармайдың бағасы. 2026 жылғы қарашадағы ел бойынша орташа баға қойылған.",
+wear:"Әр шақырымда көлік тозады: шина, май, тежегіш, жөндеу. Бұл ескерілмесе, жүргізуші көлігін тегін тоздырады. Әдепкі мән төмен қойылған.",
+profit:"Сәлемдеме үшін жүргізушінің пайдасы. Шығынның үстіне осынша пайыз қосылады.",
+tolls:"Жолдағы ақылы учаскелердің жалпы сомасы. Жоқ болса, 0 қалдырыңыз.",
+pickup:"Жүргізуші әр жолаушыны үйінен алып, жеткізіп салғаны үшін алатын ақы.",
+wage:"Жүргізуші жолда өткізген әр сағаты үшін табыс. Алыс жолда ол бүкіл күнін жолға береді, сондықтан бұл әділ.",
+market:"inDrive пен такси қызметтеріндегі бір орынның шамамен бағасы. Сары нүкте сіздің бағаңызды көрсетеді."},trip:"Сапар туралы",pickup:"Қала ішінде жинау, ₸/адам",pickupH:"Әр жолаушыны үйінен алып, жеткізіп салу.",pickupL:"Қала ішінде жинау",market:"Нарықта 1 орын",cheaper:"нарықтан арзан",normal:"нарықтағы бағамен бірдей",pricier:"нарықтан қымбат",marketH:"inDrive мен такси бағаларына қарап шамамен алынды",fTime:"жолда",fRest:"тынығу керек",fFuel:"бензин кетеді",fSave:"бірге барып үнемдейсіз",fNoRest:"тынықпай жетесіз",fAlone:"жалғыз жалдаса",recentL:"Соңғы:",tag:"Жол ақысын әділ есептеу",mRide:"Жолаушы",mDeliv:"Сәлемдеме",addStop:"＋ Аялдама",search:"Қала немесе ауыл",
  kmAuto:h=>`Жол бойынша есептелді, шамамен ${h}`,kmApprox:"Шамамен есептелді, қажет болса түзетіңіз",kmWait:"Қашықтық есептелуде…",
  car:"Көлік",carSearch:"Көлік атын жазыңыз, мысалы Camry",custom:"Басқа көлік",seats:n=>`${n} орын`,
  people:"Жолаушылар",name:"Жолаушы",getOff:"Түседі:",friends:"Достармен бірге",friendsH:"Пайдасыз, жүргізуші де бірдей төлейді",
@@ -258,7 +309,23 @@ kk:{trip:"Сапар туралы",pickup:"Қала ішінде жинау, ₸
  msgHead:"Жол ақысы",parcelHead:"Сәлемдеме",driverPays:"Жүргізуші",noFound:"Табылмады. Басқаша жазып көріңіз.",searching:"Ізделуде…",
  thx:"JOLAQY — жарнамасыз, тегін студенттік жоба. Пайдасы тисе, авторға рахмет айтуға болады:",
  disc:"Есеп шамамен. Деректеріңіз ешқайда жіберілмейді."},
-ru:{trip:"О поездке",pickup:"Сбор по городу, ₸/чел.",pickupH:"Забрать каждого пассажира из дома и довезти до адреса.",pickupL:"Сбор по городу",market:"На рынке 1 место",cheaper:"дешевле рынка",normal:"по рыночной цене",pricier:"дороже рынка",marketH:"примерно, по ценам inDrive и такси",fTime:"в пути",fRest:"нужно остановок",fFuel:"уйдёт бензина",fSave:"экономия каждому",fNoRest:"без остановок",fAlone:"если ехать одному",recentL:"Недавние:",tag:"Честный расчёт за дорогу",mRide:"Пассажиры",mDeliv:"Посылка",addStop:"＋ Остановка",search:"Город или село",
+ru:{wage:"Заработок водителя, ₸/час",wageL:"Работа водителя",i:{
+km:"Реальное расстояние по дорогам, считается по карте. Если неверно, можно поправить.",
+car:"По машине подставляются расход топлива и число мест.",
+people:"Сколько пассажиров едет. Чем их меньше, тем дороже место: расходы делятся на меньшее число людей.",
+friends:"Включите, если водитель едет со знакомыми и не хочет зарабатывать. Тогда делятся только бензин и износ, водитель тоже платит свою долю.",
+weight:"Примерный вес одной вещи. Тяжёлое занимает больше места, поэтому дороже.",
+special:"Если водитель всё равно едет туда, оставьте выключенным: посылка будет дешёвой. Включите, если он едет только ради груза.",
+result:"Бензин, износ машины, работа водителя в пути и сбор по городу складываются и делятся между пассажирами. Подробно в разделе «Как посчитано?».",
+trip:"Время в пути и бензин считаются примерно по вашей машине. Отдых советуем каждые 2,5 часа.",
+cons:"Сколько литров машина тратит на 100 км. У каждой машины по-разному, можно поправить.",
+price:"Цена литра топлива. Указана средняя цена по стране на ноябрь 2026.",
+wear:"Каждый километр машина изнашивается: шины, масло, тормоза, ремонт. Без этого водитель изнашивает машину бесплатно. По умолчанию значение занижено.",
+profit:"Заработок водителя за посылку. Добавляется сверху расходов в процентах.",
+tolls:"Сумма платных участков дороги. Если нет, оставьте 0.",
+pickup:"Плата водителю за то, что он забирает каждого пассажира из дома и довозит до адреса.",
+wage:"Заработок водителя за каждый час в пути. В дальней дороге он тратит на неё весь день, поэтому это честно.",
+market:"Примерная цена одного места в inDrive и такси. Жёлтая точка показывает вашу цену."},trip:"О поездке",pickup:"Сбор по городу, ₸/чел.",pickupH:"Забрать каждого пассажира из дома и довезти до адреса.",pickupL:"Сбор по городу",market:"На рынке 1 место",cheaper:"дешевле рынка",normal:"по рыночной цене",pricier:"дороже рынка",marketH:"примерно, по ценам inDrive и такси",fTime:"в пути",fRest:"нужно остановок",fFuel:"уйдёт бензина",fSave:"экономия каждому",fNoRest:"без остановок",fAlone:"если ехать одному",recentL:"Недавние:",tag:"Честный расчёт за дорогу",mRide:"Пассажиры",mDeliv:"Посылка",addStop:"＋ Остановка",search:"Город или село",
  kmAuto:h=>`Посчитано по дорогам, около ${h}`,kmApprox:"Посчитано примерно, при необходимости поправьте",kmWait:"Считаем расстояние…",
  car:"Машина",carSearch:"Введите марку, например Camry",custom:"Другая машина",seats:n=>`${n} мест`,
  people:"Пассажиры",name:"Пассажир",getOff:"Выходит:",friends:"С друзьями",friendsH:"Без заработка, водитель платит наравне",
@@ -279,7 +346,7 @@ ru:{trip:"О поездке",pickup:"Сбор по городу, ₸/чел.",pi
 const $=id=>document.getElementById(id);
 const fmt=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")+" ₸";
 let S={lang:"kk",mode:"ride",pts:[CITIES[0],CITIES.find(c=>c.name==="Қарағанды")],stops:[],count:4,items:1,people:[],off:{},disabled:{}};
-try{const s=JSON.parse(localStorage.getItem("jolaqy4")||"null");if(s)S=Object.assign(S,s);}catch{}
+try{const s=JSON.parse(localStorage.getItem("jolaqy5")||"null");if(s)S=Object.assign(S,s);}catch{}
 let legs=null,legsKey="",durS=0;
 const t=k=>T[S.lang][k];
 const route=()=>[S.pts[0],...S.stops,S.pts[1]].filter(Boolean);
@@ -383,7 +450,8 @@ function calc(){
     add("fuel",t("fuelL"),km*fuelKm*k);add("wear",t("wearL"),km*wear*k);
     if($("emptyBack").checked&&!both)add("back",t("returnL"),km*costKm);
     if(tolls)add("tolls",t("tollsL"),tolls*k);
-    const pr=friends?0:num("profit");if(pr)add("profit",t("profitL"),total*pr/100);
+    const hrs=(durS||km/75*3600)/3600*k+($("emptyBack").checked&&!both?(durS||km/75*3600)/3600:0);
+    if(!friends&&num("wage"))add("wage",`${t("wageL")} (${fmtH(hrs)})`,hrs*num("wage"));
     if(!friends&&num("pickup"))add("pickup",`${t("pickupL")} (${S.count} × ${fmt(num("pickup"))})`,num("pickup")*S.count);
     const costs=rows.filter(r=>!r.off&&["fuel","wear","back","tolls"].includes(r.key)).reduce((a,r)=>a+r.val,0);
     const legsN=Math.max(1,pts.length-1);
@@ -400,8 +468,8 @@ function calc(){
     if(!friends){const ps=R((total-num("pickup")*S.count)/seats+num("pickup"));note=t("seatNote")(fmt(ps),Math.max(1,Math.ceil(costs/Math.max(ps,1))));
       const lo=Math.round((900+9.4*km*k)*0.9/100)*100,hi=Math.round((900+9.4*km*k)*1.5/100)*100,mn=lo*0.6,mx=hi*1.3,pos=v=>Math.max(0,Math.min(100,(v-mn)/(mx-mn)*100));
       const verdict=per<lo?t("cheaper"):per>hi?t("pricier"):t("normal");
-      mkH=`${t("market")}: ${fmt(lo)} – ${fmt(hi)}<div class="tr"><div class="zone" style="left:${pos(lo)}%;right:${100-pos(hi)}%"></div><div class="pin" style="left:${pos(per)}%"></div></div><div class="ends"><span>${S.lang==="kk"?"Сіздің баға":"Ваша цена"}: ${verdict}</span></div><div style="opacity:.7;margin-top:2px">${t("marketH")}</div>`;}
-    const hrs=(durS||km/80*3600)/3600*k,liters=km*k*num("cons")*($("winter").checked?1.1:1)/100;
+      mkH=`${t("market")}: ${fmt(lo)} – ${fmt(hi)}<button class="i" data-i="market" aria-label="?">i</button><div class="tr"><div class="zone" style="left:${pos(lo)}%;right:${100-pos(hi)}%"></div><div class="pin" style="left:${pos(per)}%"></div></div><div class="ends"><span>${S.lang==="kk"?"Сіздің баға":"Ваша цена"}: ${verdict}</span></div><div style="opacity:.7;margin-top:2px">${t("marketH")}</div>`;}
+    const liters=km*k*num("cons")*($("winter").checked?1.1:1)/100;
     factsH=[[fmtH(hrs),t("fTime")],[Math.floor(hrs/2.5)?Math.floor(hrs/2.5)+" "+(S.lang==="kk"?"рет":"раз"):"—",Math.floor(hrs/2.5)?t("fRest"):t("fNoRest")],[Math.round(liters)+" л",t("fFuel")],
       friends?[fmt(R(total)),t("fAlone")]:[fmt(Math.max(0,R(total)-per)),t("fSave")]];
     msg=`${t("msgHead")}: ${where}${both?" ⇄":""} (${Math.round(km*k)} км)\n`+(same?`${t("perPerson")}: ${fmt(riders[0].v)}`:pay.map(r=>`${r.name}: ${fmt(r.v)}`).join("\n"));
@@ -432,8 +500,8 @@ function calc(){
   $("barBig").textContent=km?big:"—";$("barSm").textContent=lbl;
   calc.msg=msg;save();
 }
-const FIELDS=["pickup","km","cons","price","wear","kg","base","wait","profit","tolls","kaspi"],SW=["friends","roundT","emptyBack","loader","emptyBackD","winter","roundUp","special"];
-function save(){FIELDS.forEach(id=>S[id]=$(id).value);SW.forEach(id=>S[id]=$(id).checked);S.car=$("car").value;S.fuel=$("fuel").value;try{localStorage.setItem("jolaqy4",JSON.stringify(S));}catch{}}
+const FIELDS=["wage","pickup","km","cons","price","wear","kg","base","wait","profit","tolls","kaspi"],SW=["friends","roundT","emptyBack","loader","emptyBackD","winter","roundUp","special"];
+function save(){FIELDS.forEach(id=>S[id]=$(id).value);SW.forEach(id=>S[id]=$(id).checked);S.car=$("car").value;S.fuel=$("fuel").value;try{localStorage.setItem("jolaqy5",JSON.stringify(S));}catch{}}
 function toast(m){const e=$("toast");e.textContent=m;e.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("show"),1800);}
 
 /* init */
@@ -475,6 +543,15 @@ $("recent").onclick=e=>{const i=e.target.dataset.r;if(i!=null){const r=$("recent
 $("bar").onclick=()=>$("res").scrollIntoView({behavior:"smooth",block:"center"});
 if("IntersectionObserver" in window)new IntersectionObserver(es=>es.forEach(e=>$("bar").classList.toggle("hide",e.isIntersecting))).observe($("res"));
 
+document.addEventListener("click",e=>{const b=e.target.closest(".i"),tip=$("tip");
+  if(!b){tip.hidden=true;return;}e.preventDefault();e.stopPropagation();
+  if(!tip.hidden&&tip._k===b.dataset.i){tip.hidden=true;return;}
+  tip._k=b.dataset.i;tip.textContent=T[S.lang].i[b.dataset.i];tip.hidden=false;
+  const r=b.getBoundingClientRect(),w=Math.min(300,innerWidth-24),x=Math.max(12,Math.min(r.left+11-w/2,innerWidth-w-12));
+  tip.style.width=w+"px";tip.style.left=x+"px";tip.style.top=(r.bottom+10)+"px";tip.style.setProperty("--ax",(r.left+5-x)+"px");
+  if(r.bottom+10+tip.offsetHeight>innerHeight-90){tip.style.top=(r.top-10-tip.offsetHeight)+"px";}},true);
+addEventListener("scroll",()=>$("tip").hidden=true,{passive:true});
+document.querySelectorAll("#wage,#pickup").forEach(i=>i.addEventListener("input",calc));
 applyTheme();renderAll();changedRoute();
 </script>
 <script data-goatcounter="https://gradesplus.goatcounter.com/count" data-goatcounter-settings='{"path":"/jolaky"}' async src="//gc.zgo.at/count.js"></script>
