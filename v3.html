@@ -150,6 +150,29 @@ header .ic{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.25);c
 .tip{position:fixed;z-index:50;max-width:300px;background:var(--ink);color:var(--bg);font-size:15px;line-height:1.45;padding:12px 14px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .tip::before{content:"";position:absolute;top:-6px;left:var(--ax,20px);width:12px;height:12px;background:var(--ink);transform:rotate(45deg)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* clean-up pass */
+.hero{height:250px;border-radius:0;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.hero::after{opacity:.3}
+input[type=text],input[type=number],input[type=tel],select{background:var(--card);border:1.5px solid var(--line2)}
+input:focus,select:focus{border-color:var(--g2);box-shadow:0 0 0 4px var(--acc-soft)}
+.card{border:0;border-radius:22px;padding:18px}
+[data-theme=dark] .card{border:1px solid var(--line)}
+.lbl{color:var(--ink);font-size:16px;display:flex;align-items:center}
+.hint,.sw small{color:var(--muted)}
+.ic svg{display:block}
+.when{display:flex;gap:8px;margin-top:14px;padding-left:24px}
+.when button{flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--line2);background:var(--card);font-size:15px;font-weight:700;color:var(--muted);cursor:pointer}
+.when button.on{border-color:var(--g2);background:var(--acc-soft);color:var(--acc-ink)}
+.wxrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.wxrow:first-child{border-top:0}
+.wxrow b{font-size:17px}.wxrow small{display:block;color:var(--muted);font-size:14px}
+.wxrow .tmp{font-family:"PT Sans Narrow","PT Sans",sans-serif;font-size:22px;font-weight:700;white-space:nowrap}
+.warn{margin-top:10px;background:var(--gold-soft);border-left:4px solid var(--gold);border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.45}
+.warn b{display:block}
+@media (max-width:400px){.stepper button{width:44px;height:48px;font-size:22px}.stepper output{min-width:40px}.title span{font-size:12px}.card{padding:16px}.when button{font-size:14px}}
+.prow>div:first-child{min-width:0}
+.ok{margin-top:10px;font-size:15px;color:var(--muted)}
 </style>
 </head>
 <body style="position:relative">
@@ -159,7 +182,7 @@ header .ic{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.25);c
 <header>
   <div class="logo">LOGO</div>
   <div class="title"><b>JOLAQY</b><span data-t="tag"></span></div>
-  <button class="ic" id="theme" aria-label="theme">◐</button>
+  <button class="ic" id="theme" aria-label="theme"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
   <button class="ic" id="lang"></button>
 </header>
 
@@ -170,8 +193,9 @@ header .ic{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.25);c
     <div class="rf"><div class="place" data-p="0"></div><div id="stops" style="display:contents"></div><div class="place" data-p="1"></div></div>
     <button class="ic" id="swap" aria-label="swap" style="font-size:20px">⇅</button>
   </div>
-  <div class="rmeta"><button class="link" id="addStop" data-t="addStop"></button><label class="km"><input type="number" id="km" inputmode="decimal">км</label><button class="i" data-i="km" aria-label="?">i</button></div>
+  <div class="rmeta"><button class="link" id="addStop" data-t="addStop"></button><label class="km"><input type="number" id="km" inputmode="decimal">км</label></div>
   <div class="hint" id="kmHint"></div>
+  <div class="when" id="when"></div>
   <div class="recent" id="recent"></div>
 </section>
 
@@ -208,6 +232,8 @@ header .ic{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.25);c
   <div class="rnote" id="rNote"></div>
   <div class="rbtns"><button class="btn w" id="bShare" data-t="send"></button><button class="btn g" id="bCopy" data-t="copy"></button></div>
 </section>
+
+<section class="card" id="wxCard" hidden><div class="lbl"><span data-t="wxT"></span><button class="i" data-i="wx" aria-label="?">i</button></div><div id="wx"></div></section>
 
 <section class="card" id="factsCard"><div class="lbl"><span data-t="trip"></span><button class="i" data-i="trip" aria-label="?">i</button></div><div class="facts" id="facts"></div></section>
 
@@ -276,8 +302,10 @@ const CARS=[
 
 const FUELS={ai92:255,ai95:316,dt:357,gas:0};
 const T={
-kk:{wage:"Жүргізушінің табысы, ₸/сағат",wageL:"Жүргізушінің еңбегі",i:{
-km:"Жол бойынша нақты қашықтық, карта арқылы есептеледі. Қате болса, өзіңіз түзете аласыз.",
+kk:{wxT:"Жолдағы ауа райы",days:["Бүгін","Ертең","Бүрсігүні"],mid:"Жол ортасы",wxOk:"Ауа райы жақсы, жолыңыз болсын!",wxErr:"Ауа райын жүктеу мүмкін болмады.",
+W:{0:"Ашық",1:"Негізінен ашық",2:"Бұлтты",3:"Бұлыңғыр",45:"Тұман",51:"Сіркіреме",61:"Жаңбыр",66:"Мұздақ жаңбыр",71:"Қар",80:"Нөсер",85:"Қарлы жауын",95:"Найзағай"},
+wn:{blizzard:["Боран қаупі","Қар мен қатты жел бар. Жол жабылуы мүмкін, шығар алдында жол жағдайын тексеріңіз."],snow:["Қар жауады","Жол тайғақ болады. Жылдамдықты азайтыңыз, жолға көбірек уақыт кетеді."],ice:["Көктайғақ","Мұздақ жаңбыр жауады. Жол өте тайғақ, мүмкін болса сапарды кейінге қалдырыңыз."],fog:["Тұман","Көріну нашар. Шамды қосып, арақашықтықты сақтаңыз."],wind:["Қатты жел","Екпіні {g} м/с дейін. Рөлді мықты ұстаңыз."],frost:["Қатты аяз","{t}°C дейін суытады. Толық бак, жылы киім және су алыңыз."],heat:["Ыстық","{t}°C дейін. Су алыңыз, ұзақ тұрақта көлікте отырмаңыз."],storm:["Найзағай","Нөсер мен найзағай болуы мүмкін."],rain:["Жаңбыр","Жол тайғақ болуы мүмкін, жылдамдықты азайтыңыз."]},wage:"Жүргізушінің табысы, ₸/сағат",wageL:"Жүргізушінің еңбегі",i:{
+wx:"Таңдалған күнге жолдың басы, ортасы және соңы бойынша болжам. Open-Meteo деректері.",
 car:"Көлікке қарай бензин шығыны мен орын саны өздігінен қойылады.",
 people:"Көлікте қанша жолаушы барады. Адам аз болса, бір адамға келетін баға өседі, себебі шығын азырақ адамға бөлінеді.",
 friends:"Таныстармен бірге барғанда жүргізуші ақша тапқысы келмесе қосыңыз. Сонда тек бензин мен тозу бөлінеді, жүргізуші де өз үлесін төлейді.",
@@ -309,8 +337,10 @@ market:"inDrive пен такси қызметтеріндегі бір орын
  msgHead:"Жол ақысы",parcelHead:"Сәлемдеме",driverPays:"Жүргізуші",noFound:"Табылмады. Басқаша жазып көріңіз.",searching:"Ізделуде…",
  thx:"JOLAQY — жарнамасыз, тегін студенттік жоба. Пайдасы тисе, авторға рахмет айтуға болады:",
  disc:"Есеп шамамен. Деректеріңіз ешқайда жіберілмейді."},
-ru:{wage:"Заработок водителя, ₸/час",wageL:"Работа водителя",i:{
-km:"Реальное расстояние по дорогам, считается по карте. Если неверно, можно поправить.",
+ru:{wxT:"Погода в пути",days:["Сегодня","Завтра","Послезавтра"],mid:"Середина пути",wxOk:"Погода хорошая, счастливого пути!",wxErr:"Не удалось загрузить погоду.",
+W:{0:"Ясно",1:"Преимущественно ясно",2:"Облачно",3:"Пасмурно",45:"Туман",51:"Морось",61:"Дождь",66:"Ледяной дождь",71:"Снег",80:"Ливень",85:"Снегопад",95:"Гроза"},
+wn:{blizzard:["Риск бурана","Снег и сильный ветер. Дорогу могут закрыть, перед выездом проверьте обстановку."],snow:["Снег","Дорога будет скользкой. Снизьте скорость, закладывайте больше времени."],ice:["Гололёд","Ледяной дождь. Дорога очень скользкая, по возможности перенесите поездку."],fog:["Туман","Плохая видимость. Включите фары, держите дистанцию."],wind:["Сильный ветер","Порывы до {g} м/с. Крепче держите руль."],frost:["Сильный мороз","До {t}°C. Полный бак, тёплая одежда и вода."],heat:["Жара","До {t}°C. Возьмите воду."],storm:["Гроза","Возможны ливень и гроза."],rain:["Дождь","Дорога может быть скользкой, снизьте скорость."]},wage:"Заработок водителя, ₸/час",wageL:"Работа водителя",i:{
+wx:"Прогноз на выбранный день для начала, середины и конца пути. Данные Open-Meteo.",
 car:"По машине подставляются расход топлива и число мест.",
 people:"Сколько пассажиров едет. Чем их меньше, тем дороже место: расходы делятся на меньшее число людей.",
 friends:"Включите, если водитель едет со знакомыми и не хочет зарабатывать. Тогда делятся только бензин и износ, водитель тоже платит свою долю.",
@@ -397,7 +427,7 @@ async function changedRoute(){
     const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${pts.map(p=>p.lon+","+p.lat).join(";")}?overview=false`,{signal:c.signal});
     const j=await r.json();if(j.code==="Ok"){L=j.routes[0].legs.map(l=>l.distance/1000);dur=j.routes[0].duration;auto=true;}}catch{}
   if(id!==rid)return;
-  legs=L;legsKey=key;durS=dur;
+  legs=L;legsKey=key;durS=dur;weather();
   if(pts.length===2){const r={a:pts[0],b:pts[1]};S.recent=[r,...(S.recent||[]).filter(x=>!(x.a.name===r.a.name&&x.b.name===r.b.name))].slice(0,4);renderRecent();}$("km").value=Math.round(L.reduce((a,b)=>a+b,0));
   const h=Math.floor(dur/3600),m=Math.round(dur%3600/60);
   $("kmHint").textContent=auto?t("kmAuto")(S.lang==="kk"?`${h} сағ ${m} мин`:`${h} ч ${m} мин`):t("kmApprox");
@@ -423,6 +453,34 @@ function renderPeople(){
 }
 const KG=[1,3,5,10,20,30,50];
 function renderChips(){$("chips").innerHTML=KG.map(k=>`<button data-k="${k}" class="${+S.kg===k?"on":""}">${k} кг</button>`).join("");}
+let wxId=0;
+const wcode=c=>c>=95?95:c>=85?85:c>=80?80:c>=71?71:c>=66&&c<=67?66:c>=61?61:c>=51?51:c>=45?45:c>=3?3:c;
+async function weather(){
+  const pts=route(),id=++wxId;$("when").innerHTML=t("days").map((d,i)=>`<button data-d="${i}" class="${(S.day||0)===i?"on":""}">${d}</button>`).join("");
+  if(pts.length<2){$("wxCard").hidden=true;return;}
+  const a=pts[0],b=pts[pts.length-1],list=[{n:a.name,lat:a.lat,lon:a.lon}];
+  if(hav(a,b)>250)list.push({n:t("mid"),lat:(a.lat+b.lat)/2,lon:(a.lon+b.lon)/2});
+  list.push({n:b.name,lat:b.lat,lon:b.lon});
+  try{
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${list.map(p=>p.lat.toFixed(3))}&longitude=${list.map(p=>p.lon.toFixed(3))}&daily=weather_code,temperature_2m_min,temperature_2m_max,wind_gusts_10m_max,snowfall_sum&wind_speed_unit=ms&timezone=auto&forecast_days=3`);
+    let j=await r.json();if(!Array.isArray(j))j=[j];if(id!==wxId)return;
+    const d=S.day||0,W=[];
+    const rows=list.map((p,i)=>{const x=j[i].daily,c=x.weather_code[d],mn=Math.round(x.temperature_2m_min[d]),mx=Math.round(x.temperature_2m_max[d]),g=Math.round(x.wind_gusts_10m_max[d]);
+      const snow=(c>=71&&c<=77)||c>=85&&c<=86||x.snowfall_sum[d]>0.5;
+      if(snow&&g>=14)W.push(["blizzard",p.n]);else if(snow)W.push(["snow",p.n]);
+      if(c===66||c===67||c===56||c===57)W.push(["ice",p.n]);
+      if(c===45||c===48)W.push(["fog",p.n]);
+      if(c>=95)W.push(["storm",p.n]);else if(c>=61&&c<=65||c>=80&&c<=82)W.push(["rain",p.n]);
+      if(g>=17&&!(snow&&g>=14))W.push(["wind",p.n,{g}]);
+      if(mn<=-25)W.push(["frost",p.n,{t:mn}]);if(mx>=35)W.push(["heat",p.n,{t:mx}]);
+      return `<div class="wxrow"><div><b>${p.n}</b><small>${T[S.lang].W[wcode(c)]||""}, ${S.lang==="kk"?"жел":"ветер"} ${g} м/с</small></div><div class="tmp">${mn}…${mx}°</div></div>`;}).join("");
+    const seen=new Set(),warn=W.filter(w=>!seen.has(w[0])&&seen.add(w[0])).map(w=>{const [h,txt]=t("wn")[w[0]],o=w[2]||{};
+      const places=W.filter(x=>x[0]===w[0]).map(x=>x[1]).join(", ");
+      return `<div class="warn"><b>${h}: ${places}</b>${txt.replace("{g}",o.g).replace("{t}",o.t)}</div>`;}).join("");
+    $("wx").innerHTML=rows+(warn||`<div class="ok">${t("wxOk")}</div>`);$("wxCard").hidden=false;
+    if(j.some(x=>x.daily.temperature_2m_min[d]<0)&&!$("winter").checked&&!S.winterSet){$("winter").checked=true;calc();}
+  }catch(e){if(id===wxId){$("wx").innerHTML=`<div class="ok">${t("wxErr")}</div>`;$("wxCard").hidden=false;}}
+}
 function renderRecent(){const rc=(S.recent||[]).filter(r=>!(S.pts[0]&&S.pts[1]&&r.a.name===S.pts[0].name&&r.b.name===S.pts[1].name));
   $("recent").innerHTML=rc.map((r,i)=>`<button data-r="${i}">${r.a.name} – ${r.b.name}</button>`).join("");$("recent")._l=rc;}
 function renderAll(){
@@ -434,7 +492,7 @@ function renderAll(){
   const fuel=$("fuel").value;$("fuel").innerHTML=Object.keys(FUELS).map(k=>`<option value="${k}">${t(k)}</option>`).join("");if(fuel)$("fuel").value=fuel;
   placeBox(document.querySelector('[data-p="0"]'),()=>S.pts[0],v=>S.pts[0]=v);
   placeBox(document.querySelector('[data-p="1"]'),()=>S.pts[1],v=>S.pts[1]=v);
-  carBox();renderChips();renderRecent();renderStops();renderPeople();calc();
+  carBox();renderChips();renderRecent();weather();renderStops();renderPeople();calc();
 }
 
 const fmtH=h=>{const H=Math.floor(h),M=Math.round((h-H)*60);return S.lang==="kk"?`${H} сағ ${M} мин`:`${H} ч ${M} мин`;};
@@ -539,6 +597,8 @@ document.querySelectorAll(".sw input").forEach(i=>i.addEventListener("change",ca
 $("bCopy").onclick=async()=>{try{await navigator.clipboard.writeText(calc.msg);}catch{}toast(t("copied"));};
 $("bShare").onclick=async()=>{if(navigator.share){try{await navigator.share({text:calc.msg});return;}catch{}}open("https://wa.me/?text="+encodeURIComponent(calc.msg),"_blank");};
 $("kaspiBtn").onclick=async()=>{try{await navigator.clipboard.writeText("+77089498193");}catch{}toast(t("copied"));};
+$("when").onclick=e=>{const d=e.target.dataset.d;if(d!=null){S.day=+d;weather();save();}};
+$("winter").addEventListener("change",()=>{S.winterSet=true;});
 $("recent").onclick=e=>{const i=e.target.dataset.r;if(i!=null){const r=$("recent")._l[+i];S.pts=[r.a,r.b];S.stops=[];renderAll();changedRoute();}};
 $("bar").onclick=()=>$("res").scrollIntoView({behavior:"smooth",block:"center"});
 if("IntersectionObserver" in window)new IntersectionObserver(es=>es.forEach(e=>$("bar").classList.toggle("hide",e.isIntersecting))).observe($("res"));
